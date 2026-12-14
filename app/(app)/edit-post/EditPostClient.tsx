@@ -532,6 +532,17 @@ export function EditPostClient({
       toast.error('Add a title or content before generating with AI')
       return
     }
+
+    const platforms: ('linkedin' | 'twitter')[] = []
+    if (selectedPlatforms.linkedin) platforms.push('linkedin')
+    if (selectedPlatforms.twitter) platforms.push('twitter')
+    if (platforms.length === 0) {
+      toast.error(
+        'Turn on at least one platform under Platforms (connect the account if the switch is disabled).',
+      )
+      return
+    }
+
     setAiGenerating(true)
     try {
       const picked = formattingTemplates.find(
@@ -544,7 +555,7 @@ export function EditPostClient({
           body: JSON.stringify({
             rawContent,
             title: title.trim() || undefined,
-            platforms: ['linkedin', 'twitter'],
+            platforms,
             ...(picked?.content?.trim()
               ? { templatePrompt: picked.content.trim() }
               : {}),
@@ -692,7 +703,8 @@ export function EditPostClient({
                 ))}
               </select>
               <p className="text-xs text-muted-foreground mt-1">
-                Leave as default or pick a saved template to steer tone and structure.
+                Leave as default or pick a saved template to steer tone and structure. Generation
+                runs only for platforms you have turned on under Platforms.
               </p>
               <div className="mt-4">
                 <Button

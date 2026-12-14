@@ -21,10 +21,24 @@ export const publishFormattedContentSchema = z
   })
   .strict();
 
-const ALLOWED_IMAGE_HOSTS = new Set([
-  ...(process.env.NEXT_PUBLIC_R2_PUBLIC_URL?.trim() ? [new URL(process.env.NEXT_PUBLIC_R2_PUBLIC_URL.trim()).host] : []),
-  ...(process.env.R2_PUBLIC_URL?.trim() ? [new URL(process.env.R2_PUBLIC_URL.trim()).host] : []),
-]);
+function tryImageHost(envValue: string | undefined): string | null {
+  const v = envValue?.trim();
+  if (!v) return null;
+  try {
+    return new URL(v).host;
+  } catch {
+    return null;
+  }
+}
+
+/** Union of every env that describes where post images are served from (must include presign `publicUrl` host). */
+const ALLOWED_IMAGE_HOSTS = new Set(
+  [
+    tryImageHost(process.env.R2_PUBLIC_BASE_URL),
+    tryImageHost(process.env.NEXT_PUBLIC_R2_PUBLIC_URL),
+    tryImageHost(process.env.R2_PUBLIC_URL),
+  ].filter((h): h is string => Boolean(h)),
+);
 
 function isAllowedPersistedImageUrl(s: string): boolean {
   try {
@@ -48,7 +62,7 @@ const imageUrlSchema = z
   .max(2048)
   .refine(isAllowedPersistedImageUrl, {
     message:
-      "imageUrl must be an https URL (http://localhost allowed in development only)",
+      "Image URL must be https and use the same public host as your R2 config (R2_PUBLIC_BASE_URL and optional NEXT_PUBLIC_R2_PUBLIC_URL / R2_PUBLIC_URL).",
   });
 
 export const createPostSchema = z.object({
