@@ -13,7 +13,7 @@ export default function UserProfilePage() {
         appearance={{
           elements: {
             badge: { color: 'var(--foreground)', backgroundColor: 'var(--muted)' },
-            rootBox: 'w-full max-w-5xl',
+            rootBox: { width: '100%', maxWidth: 'min(100%, 64rem)', minWidth: 0 },
             cardBox: { width: '100%', maxWidth: '100%', border: '1px solid var(--border)', boxShadow: 'none' },
           },
         }}
