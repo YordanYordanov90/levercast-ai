@@ -4,7 +4,7 @@ import { PostsView } from '@/components/posts/PostsView'
 import { ensureUser } from '@/lib/auth/ensure-user'
 import { db } from '@/lib/db'
 import { posts } from '@/lib/db/schema'
-import { rowToPost } from '@/lib/mappers/post-mapper'
+import { rowsToEnrichedPosts } from '@/lib/mappers/post-enrichment'
 import { MAX_LIST_LIMIT } from '@/lib/validations/post'
 
 import type { ListMeta } from '@/lib/api/fetch-json'
@@ -31,5 +31,5 @@ export default async function PostsPage() {
     hasMore: rows.length < total,
   }
 
-  return <PostsView initialPosts={rows.map(rowToPost)} initialMeta={initialMeta} />
+  return <PostsView initialPosts={await rowsToEnrichedPosts(user.id, rows)} initialMeta={initialMeta} />
 }

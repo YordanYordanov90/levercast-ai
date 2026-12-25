@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { MoreVertical, Pencil, Trash2 } from 'lucide-react'
+import { ArrowRight, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -39,31 +39,24 @@ export function TemplateCard({ template, onEdit, onDeleteRequest }: TemplateCard
     setShowMenu((open) => !open)
   }
 
-  const accentBorder = template.isSystem ? 'border-l-4 border-l-muted' : 'border-l-4 border-l-primary/60'
-
   return (
-    <div
-      className={cn(
-        'relative group flex flex-col gap-3 rounded-xl border border-border bg-card p-5',
-        'transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5',
-        accentBorder,
-      )}
-    >
+    <article className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5 sm:p-6">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <h3 className="font-medium">{template.name}</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {template.category}
-            {template.isSystem ? ' · Built-in' : ''}
-          </p>
+          <h2 className="text-xl font-semibold">{template.name}</h2>
+          <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">{template.category}</p>
         </div>
         {canManage && (
-          <div ref={menuRef} onKeyDown={(event) => {
-            if (showMenu && event.key === 'Escape') {
-              setShowMenu(false)
-              event.currentTarget.querySelector('button')?.focus()
-            }
-          }} className="relative shrink-0">
+          <div
+            ref={menuRef}
+            onKeyDown={(event) => {
+              if (showMenu && event.key === 'Escape') {
+                setShowMenu(false)
+                event.currentTarget.querySelector('button')?.focus()
+              }
+            }}
+            className="relative shrink-0"
+          >
             <button
               type="button"
               onClick={toggleMenu}
@@ -76,7 +69,7 @@ export function TemplateCard({ template, onEdit, onDeleteRequest }: TemplateCard
               aria-label={`More options for ${template.name}`}
               aria-expanded={showMenu}
             >
-              <MoreVertical className="w-4 h-4" />
+              <MoreHorizontal className="w-4 h-4" />
             </button>
 
             {showMenu && (
@@ -121,23 +114,29 @@ export function TemplateCard({ template, onEdit, onDeleteRequest }: TemplateCard
         )}
       </div>
 
-      <p className="text-sm text-muted-foreground">{template.description}</p>
-      <div className="flex gap-1 mb-2 flex-wrap">
-        {template.platforms.map((platform) => (
-          <span
-            key={platform}
-            className="rounded bg-muted px-2 py-0.5 text-xs capitalize"
-          >
-            {platform}
-          </span>
-        ))}
+      {template.description && (
+        <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+          {template.description}
+        </p>
+      )}
+      <div className="flex-1 border-y py-4">
+        <p className="line-clamp-4 whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">
+          {template.content}
+        </p>
       </div>
-      <p className="text-sm font-mono bg-muted/50 rounded p-2 line-clamp-2">
-        {template.content}
-      </p>
-      <Button asChild className="w-full sm:w-auto mt-auto">
-        <Link href={`/edit-post?template=${template.id}`}>Use Template</Link>
-      </Button>
-    </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">
+          {template.isSystem ? 'Built-in' : 'Personal'}
+          {template.platforms.map((platform) => (
+            <span key={platform}> · {platform === 'linkedin' ? 'LinkedIn' : 'X'}</span>
+          ))}
+        </p>
+        <Button variant="link" asChild className="px-0 text-ember">
+          <Link href={`/edit-post?template=${template.id}`}>
+            Use template <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
+      </div>
+    </article>
   )
 }

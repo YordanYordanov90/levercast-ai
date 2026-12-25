@@ -190,7 +190,12 @@ export function EditPostClient({
   const prevLinkedinConnectedRef = useRef(linkedinConnected)
   const prevTwitterConnectedRef = useRef(twitterConnected)
 
-  const [formattingTemplates, setFormattingTemplates] = useState<Template[]>([])
+  const [templatePage, setTemplatePage] = useState<Template[]>([])
+  const [linkedTemplate, setLinkedTemplate] = useState<Template | null>(null)
+  const formattingTemplates = useMemo(() => {
+    if (!linkedTemplate || templatePage.some((item) => item.id === linkedTemplate.id)) return templatePage
+    return [linkedTemplate, ...templatePage]
+  }, [linkedTemplate, templatePage])
   const [selectedFormattingTemplateId, setSelectedFormattingTemplateId] = useState('')
   const [aiGenerating, setAiGenerating] = useState(false)
 
@@ -241,7 +246,7 @@ export function EditPostClient({
     publicationRequestIdRef.current = null
 
     async function load() {
-      if (!postIdParam && !templateIdParam) {
+      if (!postIdParam) {
         setTitle('')
         setContent('')
         setLinkedinContent('')
@@ -277,21 +282,6 @@ export function EditPostClient({
               publicationRequestIdRef.current = data.publication.publicationRequestId
             }
           }
-        } else if (templateIdParam) {
-          const data = await fetchJson<{ content: string }>(`/api/templates/${templateIdParam}`)
-          if (cancelled) return
-          setTitle('')
-          setContent(data.content)
-          setLinkedinContent('')
-          setTwitterContent('')
-          setSavedBaseline({
-            title: '',
-            content: data.content,
-            linkedin: '',
-            twitter: '',
-          })
-          setSaveStatus('idle')
-          setLastSaved(undefined)
         }
       } catch (e) {
         if (!cancelled) {
@@ -307,7 +297,7 @@ export function EditPostClient({
     return () => {
       cancelled = true
     }
-  }, [postIdParam, templateIdParam])
+  }, [postIdParam])
 
   useEffect(() => {
     let cancelled = false
@@ -315,10 +305,10 @@ export function EditPostClient({
       try {
         const page = await fetchJsonWithMeta<Template[]>('/api/templates?limit=100&offset=0')
         if (cancelled) return
-        setFormattingTemplates(page.data)
+        setTemplatePage(page.data)
         setTemplateMeta(page.meta ?? null)
       } catch {
-        if (!cancelled) setFormattingTemplates([])
+        if (!cancelled) setTemplatePage([])
       }
     })()
     return () => {
@@ -326,11 +316,25 @@ export function EditPostClient({
     }
   }, [])
 
+  // A library link may refer to a template outside the first page. Loading
+  // its instructions must never replace the author's source text.
   useEffect(() => {
-    if (!templateIdParam || formattingTemplates.length === 0) return
-    const exists = formattingTemplates.some((t) => t.id === templateIdParam)
-    if (exists) setSelectedFormattingTemplateId(templateIdParam)
-  }, [templateIdParam, formattingTemplates])
+    if (!templateIdParam) return
+    let cancelled = false
+    setSelectedFormattingTemplateId(templateIdParam)
+    void fetchJson<Template>(`/api/templates/${encodeURIComponent(templateIdParam)}`)
+      .then((template) => {
+        if (!cancelled) setLinkedTemplate(template)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setSelectedFormattingTemplateId((current) => (current === templateIdParam ? '' : current))
+        toast.error('Could not load this template. Choose another template or use default formatting.')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [templateIdParam])
 
   useEffect(() => {
     const prev = prevLinkedinConnectedRef.current
@@ -761,7 +765,11 @@ export function EditPostClient({
       return
     }
 
-    const picked = formattingTemplates.find((t) => t.id === selectedFormattingTemplateId)
+    const picked = selectedFormattingTemplate
+    if (selectedFormattingTemplateId && !picked) {
+      toast.error('Wait for the selected template to load.')
+      return
+    }
     let templatePrompt: string | undefined
     if (picked?.content) {
       const promptCheck = templatePromptForGeneration(picked.content)
@@ -863,7 +871,7 @@ export function EditPostClient({
       const page = await fetchJsonWithMeta<Template[]>(
         `/api/templates?limit=${templateMeta.limit}&offset=${offset}`,
       )
-      setFormattingTemplates((prev) => {
+      setTemplatePage((prev) => {
         const ids = new Set(prev.map((template) => template.id))
         return [...prev, ...page.data.filter((template) => !ids.has(template.id))]
       })
@@ -1037,7 +1045,7 @@ export function EditPostClient({
                 <option value="">Default</option>
                 {selectedFormattingTemplateId &&
                   !formattingTemplates.some((t) => t.id === selectedFormattingTemplateId) && (
-                    <option value={selectedFormattingTemplateId}>Selected template</option>
+                    <option value={selectedFormattingTemplateId}>Loading template…</option>
                   )}
                 {formattingTemplates.map((t) => (
                   <option key={t.id} value={t.id}>

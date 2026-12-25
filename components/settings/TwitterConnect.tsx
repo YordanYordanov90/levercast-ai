@@ -6,13 +6,13 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
 import { disconnectIntegration } from '@/actions/integrations'
+import { PlatformIcon } from '@/components/platform/PlatformIcon'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { IntegrationUiStatus } from '@/types/integrations'
 
 const ERROR_MESSAGES: Record<string, string> = {
-  twitter_config:
-    'Twitter / X is not configured. Check TWITTER_CLIENT_ID, SECRET, and REDIRECT_URI.',
+  twitter_config: 'Twitter / X is not configured. Check TWITTER_CLIENT_ID, SECRET, and REDIRECT_URI.',
   twitter_denied: 'Twitter / X authorization was canceled or denied.',
   twitter_state_mismatch: 'Session expired. Try connecting again.',
   twitter_token_exchange: 'Could not complete sign-in with Twitter / X.',
@@ -62,7 +62,8 @@ export function TwitterConnect({ status, displayName }: TwitterConnectProps) {
   async function onDisconnect() {
     setDisconnecting(true)
     const result = await disconnectIntegration('twitter')
-    setDisconnecting(false)
+      .catch(() => ({ success: false as const, error: 'Could not disconnect. Try again.' }))
+      .finally(() => setDisconnecting(false))
     if (!result.success) {
       toast.error(result.error)
       return
@@ -83,14 +84,17 @@ export function TwitterConnect({ status, displayName }: TwitterConnectProps) {
           : 'Not connected'
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-3 rounded-lg border border-border bg-card">
+    <div role="group" aria-label="X" className="flex flex-wrap items-center justify-between gap-3 py-5">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="size-10 shrink-0 rounded bg-foreground flex items-center justify-center text-background font-bold text-sm">
-          X
-        </div>
+        <PlatformIcon platform="twitter" className="size-7 shrink-0" />
         <div className="min-w-0">
-          <p className="font-medium">Twitter / X</p>
-          <p className={cn('text-sm truncate', status === 'error' && 'text-destructive')}>
+          <p className="font-medium">X</p>
+          <p
+            className={cn(
+              'text-sm text-muted-foreground [overflow-wrap:anywhere]',
+              status === 'error' && 'text-destructive',
+            )}
+          >
             {subtitle}
           </p>
         </div>
@@ -98,19 +102,14 @@ export function TwitterConnect({ status, displayName }: TwitterConnectProps) {
 
       <div className="flex flex-wrap items-center gap-2 shrink-0">
         {status === 'connected' ? (
-          <>
-            <span className="text-xs font-medium rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-2.5 py-0.5">
-              Active
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={disconnecting || pending}
-              onClick={() => void onDisconnect()}
-            >
-              {disconnecting ? 'Disconnecting…' : 'Disconnect'}
-            </Button>
-          </>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={disconnecting || pending}
+            onClick={() => void onDisconnect()}
+          >
+            {disconnecting ? 'Disconnecting…' : 'Disconnect'}
+          </Button>
         ) : status === 'error' ? (
           <>
             <Button variant="outline" asChild>
@@ -137,4 +136,3 @@ export function TwitterConnect({ status, displayName }: TwitterConnectProps) {
     </div>
   )
 }
-

@@ -1,6 +1,6 @@
 # Levercast · Carbon & Ember UI/UX plan
 
-**25 December 2026 · P1 implemented · Live integration checks pending**
+**25 December 2026 · P2 implemented · Live integration checks pending**
 
 Help a creator pick up a draft, turn one idea into distinct LinkedIn and X posts, and verify exactly what will be sent. A first-time visitor should see that same workflow before signing up.
 
@@ -100,7 +100,7 @@ Use [Linear](https://linear.app/) for compact navigation and aligned lists, [Not
 
 ## P2 · Remaining screens
 
-| Screen | Proposed changes | Verify |
+| Screen | Implemented changes | Verify |
 | --- | --- | --- |
 | [Posts](../components/posts) | Rename Recent Posts to Posts. Replace striped cards with linked rows, stable overflow menus and compact status labels. Stack metadata on mobile. | Filters apply before pagination. Menu clicks never open a post. Deletion explains that social posts remain online. |
 | [Templates](../components/templates) | Keep cards. Show name, category, built-in or personal ownership, a readable prose excerpt and Use template. Example structure for Personal story — situation, turning point, lesson. | Preserve AI suggestions, explicit save, pagination and read-only shared templates. Never truncate stored prompts. Carry selection into the editor without overwriting unsaved work. |
@@ -109,6 +109,14 @@ Use [Linear](https://linear.app/) for compact navigation and aligned lists, [Not
 | [Billing](../app/(app)/billing/page.tsx) | Prioritize current plan, actual AI use, reset information and subscription management. Make upgrades secondary. | Match canonical plan rules, shared post/template allowance, UTC period and trial status. Confirm offer details against Clerk before publication. |
 
 Keep search, automatic system theme selection and a new logo outside the initial implementation. Media publishing, scheduling and additional networks remain outside this visual scope.
+
+### P2 verification record
+
+The Posts list uses the same delivery evidence on initial load and filtered pages. Its deletion dialog explains what remains online. Use template selects the formatting instructions independently of the source text, including templates outside the first page. Billing reads actual recorded usage even for unlimited plans.
+
+- [x] TypeScript, production build with placeholder configuration, and 61 tests passed. Lint reported five existing unused declarations. New tests cover [filtered pages](../tests/posts-view.test.tsx), [built-in templates](../tests/templates-view.test.tsx), [delayed template selection](../tests/editor-save.test.tsx) and [Free and Pro usage](../tests/billing-page.test.tsx).
+- [x] Checked all five screens in Chrome with synthetic data and the production stylesheet at the eleven P1 widths in both themes. No horizontal page overflow was observed. Checked post filtering, canceling deletion and restoring focus, template search, opening and dismissing creation, switching themes and expanding the plan comparison.
+- [ ] Verify the actual Clerk account and pricing widgets, checkout terms, authenticated navigation and social account connection flows with disposable accounts. Browser checks used placeholders for Clerk and simulated account data.
 
 ## P3 · Feedback and verification
 

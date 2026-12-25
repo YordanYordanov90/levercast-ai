@@ -810,6 +810,26 @@ describe("editor saves", () => {
     expect(fetchMock.mock.calls.filter(([input]) => String(input).includes("/publish"))).toHaveLength(1);
   });
 
+  it("keeps typed content when an older linked template arrives after the first page", async () => {
+    const id = "33333333-3333-4333-8333-333333333333";
+    nav.query = `template=${id}`;
+    const user = userEvent.setup();
+    let resolveTemplate!: (response: Response) => void;
+    const pending = new Promise<Response>(resolve => { resolveTemplate = resolve; });
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      if (String(input) === `/api/templates/${id}`) return pending;
+      if (String(input).startsWith("/api/templates?")) return templatesResponse();
+      throw new Error("Unexpected request");
+    });
+    render(<EditPostClient {...props} />);
+    const source = await screen.findByLabelText("Content") as HTMLTextAreaElement;
+    await user.type(source, "My own notes");
+    resolveTemplate(jsonResponse({data: { id, name: "Older template", content: "Use a short opening" }}));
+    await screen.findByRole("option", {name: "Older template"});
+    expect((screen.getByLabelText("Template for AI formatting") as HTMLSelectElement).value).toBe(id);
+    expect(source.value).toBe("My own notes");
+  });
+
   it("does not call AI generation when the selected template exceeds the prompt cap", async () => {
     const user = userEvent.setup();
     const hugeId = "33333333-3333-4333-8333-333333333333";

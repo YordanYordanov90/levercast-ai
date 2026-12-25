@@ -1,10 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import Link from 'next/link'
 
+import { Plus } from 'lucide-react'
+import { WorkspacePage } from '@/components/ui/WorkspacePage'
 import { PostCard } from '@/components/posts/PostCard'
 import { fetchJson, fetchJsonWithMeta, type ListMeta } from '@/lib/api/fetch-json'
 import type { Post, PostStatus } from '@/types/post'
@@ -23,104 +25,124 @@ export function PostsView({ initialPosts, initialMeta }: PostsViewProps) {
   const [pageError, setPageError] = useState<string | null>(null)
   const [loadingPage, setLoadingPage] = useState(false)
 
-  useEffect(() => {
+  const syncFirstPage = useEffectEvent(() => {
+    if (statusFilter !== 'all' || meta.offset !== 0) return
     setPosts(initialPosts)
     setMeta(initialMeta)
+  })
+  useEffect(() => {
+    syncFirstPage()
   }, [initialPosts, initialMeta])
 
-  const loadPage = useCallback(async (offset: number, status: PostStatus | 'all') => {
-    setLoadingPage(true)
-    setPageError(null)
-    try {
-      const params = new URLSearchParams({
-        limit: String(initialMeta.limit),
-        offset: String(offset),
-      })
-      if (status !== 'all') params.set('status', status)
-      const page = await fetchJsonWithMeta<Post[]>(`/api/posts?${params.toString()}`)
-      setPosts(page.data)
-      if (page.meta) setMeta(page.meta)
-    } catch (e) {
-      setPageError(e instanceof Error ? e.message : 'Failed to load posts')
-    } finally {
-      setLoadingPage(false)
-    }
-  }, [initialMeta.limit])
-
-  const filteredPosts = posts
-
-  const handleDelete = useCallback(async (postId: string) => {
-    try {
-      await fetchJson<{ id: string }>(`/api/posts/${postId}`, { method: 'DELETE' })
-      const remaining = posts.filter((p) => p.id !== postId)
-      if (remaining.length === 0 && meta.offset > 0) {
-        await loadPage(Math.max(0, meta.offset - meta.limit), statusFilter)
-      } else {
-        setPosts(remaining)
-        setMeta((prev) => ({
-          ...prev,
-          total: Math.max(0, prev.total - 1),
-          hasMore: prev.offset + remaining.length < prev.total - 1,
-        }))
+  const loadPage = useCallback(
+    async (offset: number, status: PostStatus | 'all') => {
+      setLoadingPage(true)
+      setPageError(null)
+      try {
+        const params = new URLSearchParams({
+          limit: String(initialMeta.limit),
+          offset: String(offset),
+        })
+        if (status !== 'all') params.set('status', status)
+        const page = await fetchJsonWithMeta<Post[]>(`/api/posts?${params.toString()}`)
+        setStatusFilter(status)
+        setPosts(page.data)
+        if (page.meta) setMeta(page.meta)
+      } catch (e) {
+        setPageError(e instanceof Error ? e.message : 'Failed to load posts')
+      } finally {
+        setLoadingPage(false)
       }
-      router.refresh()
-      toast.success('Post deleted')
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to delete post')
-    }
-  }, [router, posts, meta.offset, meta.limit, statusFilter, loadPage])
+    },
+    [initialMeta.limit],
+  )
+
+  const handleDelete = useCallback(
+    async (postId: string) => {
+      try {
+        await fetchJson<{ id: string }>(`/api/posts/${postId}`, { method: 'DELETE' })
+        const offset = posts.length === 1 ? Math.max(0, meta.offset - meta.limit) : meta.offset
+        setPosts((prev) => prev.filter((post) => post.id !== postId))
+        setMeta((prev) => ({ ...prev, total: Math.max(0, prev.total - 1) }))
+        await loadPage(offset, statusFilter)
+        router.refresh()
+        toast.success('Post deleted')
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : 'Failed to delete post')
+      }
+    },
+    [router, posts, meta.offset, meta.limit, statusFilter, loadPage],
+  )
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Recent Posts</h1>
-          <p className="text-muted-foreground">Manage your published and draft content</p>
-        </div>
-        <Button asChild size="lg" className="w-full sm:w-auto">
-          <Link href="/edit-post">+ New Post</Link>
+    <WorkspacePage
+      title="Posts"
+      actions={
+        <Button asChild size="lg" className="xl:h-14 xl:px-7 xl:text-xl">
+          <Link href="/edit-post">
+            <Plus aria-hidden="true" />
+            New post
+          </Link>
         </Button>
-      </div>
-
-      <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="Filter posts by status">
-        {(['all', 'draft', 'pending', 'published'] as const).map((status) => (
+      }
+    >
+      <div
+        className="flex flex-wrap gap-x-4 border-b sm:gap-x-8"
+        role="group"
+        aria-label="Filter posts by status"
+      >
+        {(['all', 'draft', 'published', 'pending'] as const).map((status) => (
           <button
             key={status}
             type="button"
-            onClick={() => {
-              setStatusFilter(status)
-              void loadPage(0, status)
-            }}
+            disabled={loadingPage}
+            onClick={() => void loadPage(0, status)}
             aria-pressed={statusFilter === status}
-            className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-              statusFilter === status
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted hover:bg-accent'
-            }`}
+            className="border-b-[3px] border-transparent py-3 text-sm font-medium text-muted-foreground hover:text-foreground aria-pressed:border-primary aria-pressed:text-foreground sm:text-base"
           >
-            {status === 'all' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1)}
+            {{ all: 'All', draft: 'Drafts', published: 'Published', pending: 'Pending' }[status]}
           </button>
         ))}
       </div>
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {filteredPosts.map((post) => (
-          <PostCard key={post.id} post={post} onDelete={handleDelete} />
-        ))}
+      <div aria-busy={loadingPage}>
+        {posts.length > 0 && (
+          <>
+            <div
+              aria-hidden="true"
+              className="hidden grid-cols-[minmax(0,2fr)_1fr_1fr_1fr] gap-x-3 border-b py-4 pr-11 text-sm font-medium text-muted-foreground lg:grid"
+            >
+              <span>Post</span>
+              <span>Platforms</span>
+              <span>Status</span>
+              <span>Updated</span>
+            </div>
+            <ul>
+              {posts.map((post) => (
+                <PostCard key={post.id} post={post} disabled={loadingPage} onDelete={handleDelete} />
+              ))}
+            </ul>
+          </>
+        )}
+        {loadingPage && (
+          <p role="status" className="py-5 text-muted-foreground">
+            Loading posts…
+          </p>
+        )}
+        {!loadingPage && !pageError && posts.length === 0 && (
+          <p className="py-12 text-muted-foreground">
+            {statusFilter === 'all' ? 'Start a new post to see it here.' : 'No posts with this status.'}
+          </p>
+        )}
       </div>
 
-      {filteredPosts.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">No posts found</p>
-        </div>
-      )}
-
       {pageError && (
-        <p className="mt-4 text-sm text-destructive" role="alert">{pageError}</p>
+        <p className="mt-4 text-sm text-destructive" role="alert">
+          {pageError}
+        </p>
       )}
 
       {meta.total > meta.limit && (
-        <div className="mt-6 flex items-center justify-between gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             Showing {meta.total === 0 ? 0 : meta.offset + 1}–{meta.offset + posts.length} of {meta.total}
           </p>
@@ -144,6 +166,6 @@ export function PostsView({ initialPosts, initialMeta }: PostsViewProps) {
           </div>
         </div>
       )}
-    </div>
+    </WorkspacePage>
   )
 }

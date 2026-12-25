@@ -25,7 +25,7 @@ interface NavItemProps {
 export function NavItem({ href, label, icon: Icon, collapsed, onNavigate }: NavItemProps) {
   const pathname = usePathname()
   const isActive = pathname === '/edit-post' ? href === '/posts' : pathname === href
-  if (pathname === '/dashboard' && href === '/edit-post' && !onNavigate) return null
+  if ((pathname === '/dashboard' || pathname === '/posts') && href === '/edit-post' && !onNavigate) return null
 
   return (
     <Link

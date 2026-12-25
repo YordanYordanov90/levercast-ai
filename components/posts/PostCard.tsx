@@ -1,140 +1,143 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useRef, useState } from 'react'
 import Link from 'next/link'
-import { MoreVertical, Trash2 } from 'lucide-react'
-import { Post } from '@/types/post'
-import { cn } from '@/lib/utils'
+import { MoreHorizontal, Trash2 } from 'lucide-react'
+import { DropdownMenu } from 'radix-ui'
+import type { Post } from '@/types/post'
+import { Button } from '@/components/ui/button'
+import { PlatformIcon } from '@/components/platform/PlatformIcon'
 import { postStatusStyle } from './status-style'
 
-function deliveryStatusHint(post: Post): string | null {
+function deliveryStatusHint(post: Post) {
   const destinations = post.publication?.destinations ?? []
-  if (destinations.length === 0) return null
   if (destinations.some((d) => d.outcome === 'failed')) return 'Delivery incomplete'
-  if (destinations.some((d) => d.outcome === 'uncertain' || d.outcome === 'in_progress')) {
+  if (destinations.some((d) => d.outcome === 'uncertain' || d.outcome === 'in_progress'))
     return 'Verify delivery'
-  }
-  return null
 }
 
-interface PostCardProps {
+export function PostCard({
+  post,
+  onDelete,
+  disabled,
+}: {
   post: Post
-  onDelete?: (postId: string) => void | Promise<void>
-}
+  onDelete: (id: string) => Promise<void>
+  disabled: boolean
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [deleting, setDeleting] = useState(false)
+  const hint = deliveryStatusHint(post)
 
-export function PostCard({ post, onDelete }: PostCardProps) {
-  const [showMenu, setShowMenu] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setShowMenu(false)
-      }
-    }
-    if (!showMenu) return
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [showMenu])
-
-  const handleDelete = async () => {
-    if (onDelete) {
+  async function remove() {
+    setDeleting(true)
+    try {
       await onDelete(post.id)
+    } finally {
+      setDeleting(false)
+      dialog.current?.close()
     }
-    setShowMenu(false)
   }
-
-  const deliveryHint = deliveryStatusHint(post)
 
   return (
-    <div className={cn(
-      'relative group rounded-xl border border-border bg-card p-5 border-l-2 transition-all duration-200',
-      'hover:shadow-lg hover:-translate-y-0.5',
-      postStatusStyle[post.status].border
-    )}>
+    <li className="flex items-center gap-2 border-b hover:bg-muted/50">
       <Link
         href={`/edit-post?id=${post.id}`}
-        className="absolute inset-0 z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
-        aria-label={`Edit post: ${post.title}`}
-      />
-
-      <div className="relative z-10 flex items-start justify-between gap-2 mb-2">
-        <h3 className="font-medium line-clamp-1 flex-1 min-w-0">{post.title}</h3>
-        <div className="flex items-center gap-2 shrink-0">
-          <span
-            className={cn(
-              'rounded-full px-2 py-0.5 text-xs font-medium transition-transform duration-200 ease-out',
-              postStatusStyle[post.status].badge
-            )}
-          >
-            {postStatusStyle[post.status].label}
-          </span>
-          <div ref={menuRef} onKeyDown={(event) => {
-            if (showMenu && event.key === 'Escape') {
-              setShowMenu(false)
-              event.currentTarget.querySelector('button')?.focus()
-            }
-          }} className="relative">
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); setShowMenu(!showMenu) }}
-              className={cn(
-                'p-2 rounded-md transition-colors',
-                'hover:bg-accent hover:text-accent-foreground',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                showMenu && 'bg-accent'
-              )}
-              aria-label={`More options for ${post.title}`}
-              aria-expanded={showMenu}
-            >
-              <MoreVertical className="w-4 h-4" />
-            </button>
-
-            {showMenu && (
-              <div className="absolute right-0 top-full mt-1 w-32 rounded-md border border-border bg-popover shadow-lg z-20 animate-in fade-in-0 zoom-in-95 duration-100">
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  className={cn(
-                    'w-full flex items-center gap-2 px-3 py-2 text-sm',
-                    'text-destructive hover:bg-destructive/10',
-                    'transition-colors rounded-md',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-                  )}
-                >
-                  <Trash2 className="w-4 h-4" />
-                  Delete
-                </button>
-              </div>
-            )}
-          </div>
+        className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-5 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr]"
+      >
+        <div className="col-span-2 min-w-0 lg:col-auto">
+          <h2 className="truncate text-base font-semibold xl:text-xl">
+            <span className="sr-only">Edit post: </span>
+            {post.title}
+          </h2>
+          <p className="mt-1 truncate text-sm text-muted-foreground">{post.excerpt}</p>
         </div>
-      </div>
-
-      <p className="relative z-10 text-sm text-muted-foreground line-clamp-2 mb-3">
-        {post.excerpt}
-      </p>
-      {deliveryHint && (
-        <p className="relative z-10 text-xs text-amber-700 dark:text-amber-400 mb-2">{deliveryHint}</p>
-      )}
-
-      <div className="relative z-10 flex items-center gap-2 text-xs text-muted-foreground">
-        <div className="flex gap-1">
-          {post.platforms.map((p) => (
-            <span
-              key={p.name}
-              className="rounded bg-muted px-1.5 py-0.5 capitalize"
-            >
-              {p.name}
+        <div className="flex gap-3">
+          {post.platforms.map(({ name }) => (
+            <span key={name}>
+              <PlatformIcon platform={name} className="size-5" />
+              <span className="sr-only">{name === 'linkedin' ? 'LinkedIn' : 'X'} version</span>
             </span>
           ))}
+          {!post.platforms.length && <span className="text-muted-foreground">—</span>}
         </div>
-        <span className="ml-auto">
-          {new Date(post.updatedAt).toLocaleDateString()}
-        </span>
-      </div>
-    </div>
+        <div className="text-sm xl:text-base">
+          <span className="flex items-center gap-2">
+            <span className={`size-2.5 rounded-full ${postStatusStyle[post.status].dot}`} />
+            {postStatusStyle[post.status].label}
+          </span>
+          {hint && <span className="text-xs text-ember">{hint}</span>}
+        </div>
+        <time
+          dateTime={post.updatedAt}
+          className="col-span-2 text-sm text-muted-foreground lg:col-auto xl:text-base"
+        >
+          {new Date(post.updatedAt).toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            timeZone: 'UTC',
+          })}
+        </time>
+      </Link>
+      <DropdownMenu.Root modal={false}>
+        <DropdownMenu.Trigger asChild>
+          <Button
+            ref={trigger}
+            type="button"
+            disabled={disabled}
+            variant="ghost"
+            size="icon"
+            aria-label={`More options for ${post.title}`}
+          >
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content
+            align="end"
+            sideOffset={4}
+            className="z-50 rounded-lg border bg-popover p-1 shadow-lg"
+            onCloseAutoFocus={(event) => {
+              if (dialog.current?.open) event.preventDefault()
+            }}
+          >
+            <DropdownMenu.Item
+              className="flex cursor-pointer items-center gap-2 rounded-md px-4 py-2 text-sm text-destructive focus:bg-muted"
+              onSelect={() => dialog.current?.showModal()}
+            >
+              <Trash2 className="size-4" />
+              Delete post
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+      <dialog
+        ref={dialog}
+        aria-labelledby={`delete-${post.id}`}
+        onClose={() => trigger.current?.focus()}
+        onCancel={(event) => {
+          if (deleting) event.preventDefault()
+        }}
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border bg-card p-6 text-foreground backdrop:bg-black/60"
+      >
+        <h2 id={`delete-${post.id}`} className="text-xl font-semibold">
+          Delete “{post.title}”?
+        </h2>
+        <p className="mt-3 text-muted-foreground">
+          This permanently deletes the post from Levercast. Published copies on LinkedIn and X will stay
+          online.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
+          <Button variant="outline" disabled={deleting} onClick={() => dialog.current?.close()}>
+            Cancel
+          </Button>
+          <Button variant="destructive" disabled={deleting} onClick={remove}>
+            {deleting ? 'Deleting…' : 'Delete post'}
+          </Button>
+        </div>
+      </dialog>
+    </li>
   )
 }

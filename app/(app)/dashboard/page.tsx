@@ -124,7 +124,7 @@ export default async function DashboardPage() {
               </span>
               <span className="flex items-center gap-2">
                 <span
-                  className={`size-2.5 rounded-full ${post.status === 'published' ? 'bg-green-600' : post.status === 'pending' ? 'bg-primary' : 'bg-silver'}`}
+                  className={`size-2.5 rounded-full ${postStatusStyle[post.status].dot}`}
                 />
                 {postStatusStyle[post.status].label}
               </span>

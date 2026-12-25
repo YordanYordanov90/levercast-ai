@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TemplatesView } from "@/components/templates/TemplatesView";
 import type { Template } from "@/types/template";
@@ -46,6 +46,15 @@ function legacyTemplate(): Template {
 }
 
 describe("TemplatesView", () => {
+  afterEach(cleanup);
+
+  it("offers a built-in template without personal management controls", () => {
+    render(<TemplatesView initialTemplates={[{ ...legacyTemplate(), isSystem: true }]}
+      initialMeta={{ limit: 100, offset: 0, total: 1, hasMore: false }} />);
+    expect(screen.queryByRole("button", { name: /More options/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Use template" }).getAttribute("href")).toBe(`/edit-post?template=${templateId}`);
+  });
+
   beforeEach(() => {
     fetchJson.mockReset();
     fetchJsonWithMeta.mockReset();

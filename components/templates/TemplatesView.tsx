@@ -4,17 +4,14 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
+import { WorkspacePage } from '@/components/ui/WorkspacePage'
 import { Button } from '@/components/ui/button'
 import { TemplateCard } from '@/components/templates/TemplateCard'
 import { ApiError, fetchJson, fetchJsonWithMeta, type ListMeta } from '@/lib/api/fetch-json'
 import { NEW_PROMPT_MAX } from '@/lib/platforms/text-limits'
-import {
-  buildTemplatePatchBody,
-  isPromptOverNewCap,
-  validateNewTemplatePrompt,
-} from '@/lib/templates/form'
+import { buildTemplatePatchBody, isPromptOverNewCap, validateNewTemplatePrompt } from '@/lib/templates/form'
 import type { Template, TemplatePlatform } from '@/types/template'
-import { Sparkles } from 'lucide-react'
+import { Plus, Sparkles } from 'lucide-react'
 
 interface TemplatesViewProps {
   initialTemplates: Template[]
@@ -78,9 +75,7 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
   const togglePlatform = (p: TemplatePlatform) => {
     setForm((prev) => ({
       ...prev,
-      platforms: prev.platforms.includes(p)
-        ? prev.platforms.filter((x) => x !== p)
-        : [...prev.platforms, p],
+      platforms: prev.platforms.includes(p) ? prev.platforms.filter((x) => x !== p) : [...prev.platforms, p],
     }))
   }
 
@@ -92,8 +87,7 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
       description: t.description,
       category: t.category,
       content: t.content,
-      platforms:
-        t.platforms.length > 0 ? [...t.platforms] : (['linkedin', 'twitter'] as TemplatePlatform[]),
+      platforms: t.platforms.length > 0 ? [...t.platforms] : (['linkedin', 'twitter'] as TemplatePlatform[]),
     })
   }
 
@@ -263,20 +257,13 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
   }, [modalOpen, showAiGenerator, deleteTarget])
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Templates</h1>
-          <p className="text-muted-foreground">Use templates to create posts faster</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="contrast"
-            onClick={openAiGenerator}
-          >
-            <Sparkles className="size-4 mr-2" />
-            Generate Template with AI
+    <WorkspacePage
+      title="Templates"
+      actions={
+        <div className="flex flex-wrap gap-2 max-[360px]:w-full max-[360px]:flex-col">
+          <Button type="button" variant="outline" onClick={openAiGenerator}>
+            <Sparkles aria-hidden="true" />
+            Generate with AI
           </Button>
           <Button
             type="button"
@@ -285,15 +272,18 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
               setForm(emptyForm)
             }}
           >
+            <Plus aria-hidden="true" />
             New template
           </Button>
         </div>
-      </div>
-
+      }
+    >
       <div className="mb-6">
         <input
           type="text"
-          placeholder="Search templates..."
+          placeholder={
+            meta.total > meta.limit ? 'Search this page by name or category' : 'Search by name or category'
+          }
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full max-w-md rounded-md border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -301,7 +291,7 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
         {filteredTemplates.map((template) => (
           <TemplateCard
             key={template.id}
@@ -314,12 +304,16 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
 
       {filteredTemplates.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-muted-foreground">No templates found</p>
+          <p className="text-muted-foreground">
+            {search
+              ? 'No matching templates on this page.'
+              : 'Create a template to reuse your writing style.'}
+          </p>
         </div>
       )}
 
       {meta.total > meta.limit && (
-        <div className="mt-6 flex items-center justify-between gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             Showing {meta.total === 0 ? 0 : meta.offset + 1}–{meta.offset + templates.length} of {meta.total}
           </p>
@@ -360,20 +354,11 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
             <h2 id="delete-template-title" className="text-lg font-semibold mb-2">
               Delete template?
             </h2>
-            <p
-              id="delete-template-desc"
-              className="text-sm text-muted-foreground mb-6"
-            >
-              This will permanently delete &quot;{deleteTarget.name}&quot;. This cannot be
-              undone.
+            <p id="delete-template-desc" className="text-sm text-muted-foreground mb-6">
+              This will permanently delete &quot;{deleteTarget.name}&quot;. This cannot be undone.
             </p>
             <div className="flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={closeDeleteDialog}
-                disabled={deletePending}
-              >
+              <Button type="button" variant="outline" onClick={closeDeleteDialog} disabled={deletePending}>
                 Cancel
               </Button>
               <Button
@@ -405,9 +390,8 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
               Generate Template with AI
             </h2>
             <p className="text-sm text-muted-foreground mb-4">
-              Describe what you want this template to do. You can edit everything before saving.
-              Generated templates are kept as short, structured recipes with placeholders—not long
-              generic essays.
+              Describe what you want this template to do. You can edit everything before saving. Generated
+              templates are kept as short, structured recipes with placeholders—not long generic essays.
             </p>
             <label htmlFor="ai-template-desc" className="text-sm font-medium block mb-1">
               Description
@@ -421,19 +405,10 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
               className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm resize-y min-h-[120px] mb-4"
             />
             <div className="flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={closeAiGenerator}
-                disabled={aiGenerating}
-              >
+              <Button type="button" variant="outline" onClick={closeAiGenerator} disabled={aiGenerating}>
                 Cancel
               </Button>
-              <Button
-                type="button"
-                onClick={() => void submitAiTemplate()}
-                disabled={aiGenerating}
-              >
+              <Button type="button" onClick={() => void submitAiTemplate()} disabled={aiGenerating}>
                 {aiGenerating ? 'Generating…' : 'Generate'}
               </Button>
             </div>
@@ -500,7 +475,7 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
                         checked={form.platforms.includes(p)}
                         onChange={() => togglePlatform(p)}
                       />
-                      <span className="capitalize">{p}</span>
+                      <span>{p === 'linkedin' ? 'LinkedIn' : 'X'}</span>
                     </label>
                   ))}
                 </div>
@@ -536,17 +511,13 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
               <Button type="button" variant="outline" onClick={closeModal} disabled={saving}>
                 Cancel
               </Button>
-              <Button
-                type="button"
-                onClick={editing ? submitEdit : submitCreate}
-                disabled={saving}
-              >
+              <Button type="button" onClick={editing ? submitEdit : submitCreate} disabled={saving}>
                 {saving ? 'Saving…' : editing ? 'Save' : 'Create'}
               </Button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </WorkspacePage>
   )
 }

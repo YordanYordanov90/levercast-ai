@@ -17,6 +17,7 @@ function titleFromPathname(pathname: string): string {
   if (pathname.startsWith('/templates')) return 'Templates'
   if (pathname.startsWith('/settings')) return 'Settings'
   if (pathname.startsWith('/billing')) return 'Billing'
+  if (pathname.startsWith('/user-profile')) return 'Account'
   return 'Levercast'
 }
 
