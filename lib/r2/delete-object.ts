@@ -23,7 +23,11 @@ export async function deleteR2ObjectByPublicUrlIfOwned(
       new DeleteObjectCommand({ Bucket: cfg.bucketName, Key: key }),
     );
   } catch (e) {
-    console.error("[r2] DeleteObject failed", { key, err: e });
+    console.error("[operation]", {
+      operation: "r2.delete",
+      outcome: "error",
+      provider: e instanceof Error ? e.name : "Error",
+    });
   }
 }
 

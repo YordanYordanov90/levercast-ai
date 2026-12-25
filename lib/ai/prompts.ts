@@ -48,7 +48,7 @@ Return JSON fields:
 - name: short UI title (2–5 words)
 - description: one sentence for the card subtitle
 - category: one of: Product, Announcements, Thought leadership, Engagement, Personal, Operations
-- prompt: the recipe only (see rules below). Aim for 8–22 lines total. Hard max 3500 characters.
+- prompt: the recipe only (see rules below). Aim for 8–22 lines total. Hard max 3000 characters.
 
 Rules for the prompt field:
 1) STRUCTURE: Use clear sections with short labels, e.g. GOAL, INPUT, STRUCTURE, LINKEDIN, TWITTER (only include platform sections that apply: ${platforms}).

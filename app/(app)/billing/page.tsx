@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { PricingTable } from "@clerk/nextjs";
 import { Check, Sparkles, Zap } from "lucide-react";
 
-import { getUserSubscription, canGenerateAiPost } from "@/lib/billing/subscription";
+import { canGenerateAiPost, getUserSubscription } from "@/lib/billing/entitlements";
+import { PLAN_COPY } from "@/lib/billing/plans";
 
 export default async function BillingPage() {
   const user = await currentUser();
@@ -34,7 +35,7 @@ export default async function BillingPage() {
         <div
           className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold ${
             isPro
-              ? "bg-primary/10 text-primary border border-primary/20"
+              ? "bg-primary/10 text-ember border border-primary/20"
               : "bg-muted text-muted-foreground border border-border"
           }`}
         >
@@ -58,7 +59,7 @@ export default async function BillingPage() {
               }`}
             >
               {isPro ? (
-                <Zap className="size-6 text-primary" />
+                <Zap className="size-6 text-ember" />
               ) : (
                 <Sparkles className="size-6 text-muted-foreground" />
               )}
@@ -100,9 +101,9 @@ export default async function BillingPage() {
           {isPro ? (
             <div className="flex flex-col items-center justify-center py-4 gap-2">
               <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
-                <Zap className="size-6 text-primary" />
+                <Zap className="size-6 text-ember" />
               </div>
-              <p className="text-sm font-medium text-primary">Unlimited</p>
+              <p className="text-sm font-medium text-ember">Unlimited</p>
               <p className="text-xs text-muted-foreground">
                 Generate as many posts as you need
               </p>
@@ -145,7 +146,8 @@ export default async function BillingPage() {
               </div>
 
               <p className="text-xs text-muted-foreground">
-                Resets at the start of each month
+                Post and template AI generations share this pool. Resets at the start of each UTC
+                month.
               </p>
             </div>
           )}
@@ -160,13 +162,13 @@ export default async function BillingPage() {
             className="absolute -top-20 -right-20 size-60 rounded-full pointer-events-none blur-[80px] opacity-30"
             style={{
               background:
-                "radial-gradient(circle, oklch(0.72 0.19 45 / 0.15) 0%, transparent 70%)",
+                "radial-gradient(circle, color-mix(in srgb, var(--primary) 15%, transparent) 0%, transparent 70%)",
             }}
           />
 
           <div className="relative space-y-6">
             <div className="text-center">
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-2">
+              <p className="text-xs font-semibold uppercase tracking-widest text-ember mb-2">
                 Upgrade
               </p>
               <h2 className="text-xl sm:text-2xl font-bold font-display">
@@ -187,12 +189,7 @@ export default async function BillingPage() {
                   </p>
                 </div>
                 <ul className="space-y-2.5">
-                  {[
-                    "10 AI posts / month",
-                    "LinkedIn & Twitter",
-                    "2 templates",
-                    "Manual publish",
-                  ].map((f) => (
+                  {PLAN_COPY.free.features.map((f) => (
                     <li key={f} className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Check className="size-3.5 shrink-0 text-muted-foreground/50" />
                       {f}
@@ -207,22 +204,15 @@ export default async function BillingPage() {
                   RECOMMENDED
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-primary">Pro</p>
+                  <p className="text-sm font-semibold text-ember">Pro</p>
                   <p className="text-sm text-muted-foreground mt-1">
                     Pricing shown in the table below
                   </p>
                 </div>
                 <ul className="space-y-2.5">
-                  {[
-                    "Unlimited AI posts",
-                    "All platforms",
-                    "Unlimited templates",
-                    "One-click publish",
-                    "Post history & tracking",
-                    "Priority support",
-                  ].map((f) => (
+                  {PLAN_COPY.pro.features.map((f) => (
                     <li key={f} className="flex items-center gap-2 text-sm">
-                      <Check className="size-3.5 shrink-0 text-primary" />
+                      <Check className="size-3.5 shrink-0 text-ember" />
                       {f}
                     </li>
                   ))}

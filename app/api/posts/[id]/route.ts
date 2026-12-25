@@ -6,7 +6,11 @@ import { getDbUserOrNull } from "@/lib/auth/api-user";
 import { db } from "@/lib/db";
 import { posts } from "@/lib/db/schema";
 import { deleteR2ObjectByPublicUrlIfOwned } from "@/lib/r2/delete-object";
+import { rowToEnrichedPost } from "@/lib/mappers/post-enrichment";
 import { rowToPost } from "@/lib/mappers/post-mapper";
+import { errorName, logOperation, requestCorrelationId } from "@/lib/observability/operation-log";
+import { mergeAuthorFormattedContent } from "@/lib/posts/author-content";
+import { afterPatchRowLoaded } from "@/lib/posts/post-write-coordination";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { patchPostSchema } from "@/lib/validations/post";
 
@@ -34,7 +38,7 @@ export async function GET(
     .limit(1);
 
   if (!row) return jsonError("Not found", 404);
-  return NextResponse.json({ data: rowToPost(row) });
+  return NextResponse.json({ data: await rowToEnrichedPost(user.id, row) });
 }
 
 export async function PATCH(
@@ -75,34 +79,57 @@ export async function PATCH(
     return jsonError("No fields to update", 400);
   }
 
-  let previousImageUrl: string | null | undefined;
-  if (patch.imageUrl !== undefined) {
-    const [existing] = await db
-      .select({ imageUrl: posts.imageUrl })
-      .from(posts)
-      .where(
-        and(eq(posts.id, idParsed.data), eq(posts.userId, user.id)),
-      )
-      .limit(1);
-    if (!existing) return jsonError("Not found", 404);
-    previousImageUrl = existing.imageUrl;
+  const [existing] = await db
+    .select()
+    .from(posts)
+    .where(and(eq(posts.id, idParsed.data), eq(posts.userId, user.id)))
+    .limit(1);
+  if (!existing) return jsonError("Not found", 404);
+
+  await afterPatchRowLoaded();
+
+  const [atWrite] = await db
+    .select()
+    .from(posts)
+    .where(and(eq(posts.id, idParsed.data), eq(posts.userId, user.id)))
+    .limit(1);
+  if (!atWrite) return jsonError("Not found", 404);
+
+  const started = Date.now();
+  const requestId = requestCorrelationId(req);
+  let row;
+  try {
+    [row] = await db
+      .update(posts)
+      .set({
+        ...(patch.title !== undefined ? { title: patch.title } : {}),
+        ...(patch.rawContent !== undefined ? { rawContent: patch.rawContent } : {}),
+        ...(patch.formattedContent !== undefined
+          ? {
+              formattedContent: mergeAuthorFormattedContent(
+                atWrite.formattedContent,
+                patch.formattedContent,
+              ),
+            }
+          : {}),
+        ...(patch.imageUrl !== undefined ? { imageUrl: patch.imageUrl } : {}),
+      })
+      .where(and(eq(posts.id, idParsed.data), eq(posts.userId, user.id)))
+      .returning();
+  } catch (error) {
+    logOperation({
+      operation: "post.save",
+      outcome: "error",
+      provider: errorName(error),
+      durationMs: Date.now() - started,
+      requestId,
+      status: 500,
+    });
+    return jsonError("Failed to save post", 500);
   }
 
-  const [row] = await db
-    .update(posts)
-    .set({
-      ...(patch.title !== undefined ? { title: patch.title } : {}),
-      ...(patch.rawContent !== undefined ? { rawContent: patch.rawContent } : {}),
-      ...(patch.formattedContent !== undefined
-        ? { formattedContent: patch.formattedContent }
-        : {}),
-      ...(patch.imageUrl !== undefined ? { imageUrl: patch.imageUrl } : {}),
-      ...(patch.status !== undefined ? { status: patch.status } : {}),
-    })
-    .where(and(eq(posts.id, idParsed.data), eq(posts.userId, user.id)))
-    .returning();
-
   if (!row) return jsonError("Not found", 404);
+  const previousImageUrl = atWrite.imageUrl;
 
   if (
     patch.imageUrl !== undefined &&

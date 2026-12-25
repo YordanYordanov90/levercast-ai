@@ -6,12 +6,19 @@ import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { TemplateCard } from '@/components/templates/TemplateCard'
-import { ApiError, fetchJson } from '@/lib/api/fetch-json'
+import { ApiError, fetchJson, fetchJsonWithMeta, type ListMeta } from '@/lib/api/fetch-json'
+import { NEW_PROMPT_MAX } from '@/lib/platforms/text-limits'
+import {
+  buildTemplatePatchBody,
+  isPromptOverNewCap,
+  validateNewTemplatePrompt,
+} from '@/lib/templates/form'
 import type { Template, TemplatePlatform } from '@/types/template'
 import { Sparkles } from 'lucide-react'
 
 interface TemplatesViewProps {
   initialTemplates: Template[]
+  initialMeta: ListMeta
 }
 
 const emptyForm = {
@@ -22,10 +29,12 @@ const emptyForm = {
   platforms: ['linkedin', 'twitter'] as TemplatePlatform[],
 }
 
-export function TemplatesView({ initialTemplates }: TemplatesViewProps) {
+export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewProps) {
   const router = useRouter()
   const [search, setSearch] = useState('')
   const [templates, setTemplates] = useState(initialTemplates)
+  const [meta, setMeta] = useState(initialMeta)
+  const [loadingPage, setLoadingPage] = useState(false)
   const [showCreate, setShowCreate] = useState(false)
   const [form, setForm] = useState(emptyForm)
   const [editing, setEditing] = useState<Template | null>(null)
@@ -40,7 +49,25 @@ export function TemplatesView({ initialTemplates }: TemplatesViewProps) {
 
   useEffect(() => {
     setTemplates(initialTemplates)
-  }, [initialTemplates])
+    setMeta(initialMeta)
+  }, [initialTemplates, initialMeta])
+
+  const loadPage = async (offset: number) => {
+    setLoadingPage(true)
+    try {
+      const params = new URLSearchParams({
+        limit: String(initialMeta.limit),
+        offset: String(offset),
+      })
+      const page = await fetchJsonWithMeta<Template[]>(`/api/templates?${params.toString()}`)
+      setTemplates(page.data)
+      if (page.meta) setMeta(page.meta)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to load templates')
+    } finally {
+      setLoadingPage(false)
+    }
+  }
 
   const filteredTemplates = templates.filter(
     (template) =>
@@ -77,8 +104,13 @@ export function TemplatesView({ initialTemplates }: TemplatesViewProps) {
   }
 
   const submitCreate = async () => {
-    if (!form.name.trim() || !form.content.trim()) {
+    if (!form.name.trim()) {
       toast.error('Name and template body are required')
+      return
+    }
+    const promptError = validateNewTemplatePrompt(form.content)
+    if (promptError) {
+      toast.error(promptError)
       return
     }
     setSaving(true)
@@ -108,23 +140,16 @@ export function TemplatesView({ initialTemplates }: TemplatesViewProps) {
 
   const submitEdit = async () => {
     if (!editing) return
-    if (!form.name.trim() || !form.content.trim()) {
-      toast.error('Name and template body are required')
+    const { body, error } = buildTemplatePatchBody(editing, form)
+    if (error || !body) {
+      toast.error(error ?? 'Failed to update template')
       return
     }
     setSaving(true)
     try {
       const updated = await fetchJson<Template>(`/api/templates/${editing.id}`, {
         method: 'PATCH',
-        body: JSON.stringify({
-          name: form.name.trim(),
-          prompt: form.content.trim(),
-          metadata: {
-            description: form.description.trim() || undefined,
-            category: form.category.trim() || undefined,
-            platforms: form.platforms.length ? form.platforms : undefined,
-          },
-        }),
+        body: JSON.stringify(body),
       })
       setTemplates((prev) => prev.map((t) => (t.id === updated.id ? updated : t)))
       closeModal()
@@ -199,7 +224,17 @@ export function TemplatesView({ initialTemplates }: TemplatesViewProps) {
       await fetchJson<{ id: string }>(`/api/templates/${deleteTarget.id}`, {
         method: 'DELETE',
       })
-      setTemplates((prev) => prev.filter((x) => x.id !== deleteTarget.id))
+      const remaining = templates.filter((x) => x.id !== deleteTarget.id)
+      if (remaining.length === 0 && meta.offset > 0) {
+        await loadPage(Math.max(0, meta.offset - meta.limit))
+      } else {
+        setTemplates(remaining)
+        setMeta((prev) => ({
+          ...prev,
+          total: Math.max(0, prev.total - 1),
+          hasMore: prev.offset + remaining.length < prev.total - 1,
+        }))
+      }
       setDeleteTarget(null)
       router.refresh()
       toast.success('Template deleted')
@@ -211,6 +246,9 @@ export function TemplatesView({ initialTemplates }: TemplatesViewProps) {
   }
 
   const modalOpen = showCreate || editing !== null
+  const promptBodyChanged = editing !== null && form.content !== editing.content
+  const promptOverCap = isPromptOverNewCap(form.content)
+  const showPromptLimitHint = modalOpen && promptOverCap
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -234,8 +272,7 @@ export function TemplatesView({ initialTemplates }: TemplatesViewProps) {
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
-            variant="outline"
-            className="hover:bg-accent-gold hover:text-accent-gold-foreground dark:hover:bg-accent-gold! dark:hover:text-accent-gold-foreground!"
+            variant="contrast"
             onClick={openAiGenerator}
           >
             <Sparkles className="size-4 mr-2" />
@@ -278,6 +315,32 @@ export function TemplatesView({ initialTemplates }: TemplatesViewProps) {
       {filteredTemplates.length === 0 && (
         <div className="text-center py-12">
           <p className="text-muted-foreground">No templates found</p>
+        </div>
+      )}
+
+      {meta.total > meta.limit && (
+        <div className="mt-6 flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            Showing {meta.total === 0 ? 0 : meta.offset + 1}–{meta.offset + templates.length} of {meta.total}
+          </p>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={loadingPage || meta.offset === 0}
+              onClick={() => void loadPage(Math.max(0, meta.offset - meta.limit))}
+            >
+              Previous
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={loadingPage || !meta.hasMore}
+              onClick={() => void loadPage(meta.offset + meta.limit)}
+            >
+              Next
+            </Button>
+          </div>
         </div>
       )}
 
@@ -452,7 +515,21 @@ export function TemplatesView({ initialTemplates }: TemplatesViewProps) {
                   onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
                   rows={6}
                   className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm resize-y min-h-[120px]"
+                  aria-describedby="tpl-body-hint"
                 />
+                <p id="tpl-body-hint" className="text-xs text-muted-foreground mt-1">
+                  New and edited prompts are limited to {NEW_PROMPT_MAX.toLocaleString()} characters.
+                  {editing && promptOverCap && !promptBodyChanged
+                    ? ' This legacy prompt stays saved as-is until you edit it here.'
+                    : null}
+                </p>
+                {showPromptLimitHint && (
+                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-1" role="status">
+                    {promptBodyChanged || showCreate
+                      ? `Shorten the prompt to ${NEW_PROMPT_MAX.toLocaleString()} characters or fewer before saving.`
+                      : `Over the ${NEW_PROMPT_MAX.toLocaleString()}-character limit. Rename metadata without editing the body, or copy the prompt to shorten it elsewhere.`}
+                  </p>
+                )}
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-6">

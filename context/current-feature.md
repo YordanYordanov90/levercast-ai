@@ -1,3 +1,11 @@
+# Audit remediation in progress
+
+1.2–1.5 are covered in code: shared publish response shapes, durable delivery on GET/list, editor delivery panel, and retry-failed under the same `publicationRequestId`. Next is verifying 1.1 CI on a clean checkout.
+
+Branch `feature/audit-remediation` implements the unblocked items in `docs/levercast-audit-remediation-plan.md`: draft saves, publish confirmation and field protection, the 3,000-character prompt cap, list pagination, sanitized operation logs, and `npm test` with CI.
+
+Still blocked on an explicit decision: per-destination delivery records (1.4–1.5), Free/trial/Pro enforcement (2.2–2.3), and destructive media cleanup (3.2).
+
 # Codebase Audit — Full Findings (2026-04-11)
 
 All issues found by universal scanner, grouped by severity. Each entry includes file, impact, and suggested fix.

@@ -1,6 +1,9 @@
 import { z } from "zod";
 
+import { NEW_PROMPT_MAX } from "@/lib/platforms/text-limits";
 import { MAX_LIST_LIMIT } from "@/lib/validations/post";
+
+export const newPromptTooLongMessage = `Template prompts are limited to ${NEW_PROMPT_MAX} characters. Shorten it before saving. Longer saved prompts stay readable and can be copied.`;
 
 export const templateListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(MAX_LIST_LIMIT).optional(),
@@ -19,7 +22,7 @@ export const templateMetadataSchema = z
 
 export const createTemplateSchema = z.object({
   name: z.string().min(1).max(200),
-  prompt: z.string().min(1).max(50_000),
+  prompt: z.string().min(1).max(NEW_PROMPT_MAX, newPromptTooLongMessage),
   metadata: templateMetadataSchema.optional(),
 });
 

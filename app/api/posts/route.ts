@@ -4,7 +4,9 @@ import { NextResponse } from "next/server";
 import { getDbUserOrNull } from "@/lib/auth/api-user";
 import { db } from "@/lib/db";
 import { posts } from "@/lib/db/schema";
+import { rowsToEnrichedPosts } from "@/lib/mappers/post-enrichment";
 import { rowToPost } from "@/lib/mappers/post-mapper";
+import { errorName, logOperation, requestCorrelationId } from "@/lib/observability/operation-log";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
   createPostSchema,
@@ -55,12 +57,12 @@ export async function GET(req: Request) {
     .select()
     .from(posts)
     .where(whereClause)
-    .orderBy(desc(posts.updatedAt))
+    .orderBy(desc(posts.updatedAt), desc(posts.id))
     .limit(limit)
     .offset(offset);
 
   return NextResponse.json({
-    data: rows.map(rowToPost),
+    data: await rowsToEnrichedPosts(user.id, rows),
     meta: {
       limit,
       offset,
@@ -97,18 +99,41 @@ export async function POST(req: Request) {
   }
 
   const d = parsed.data;
-  const [row] = await db
-    .insert(posts)
-    .values({
-      userId: user.id,
-      title: d.title ?? null,
-      rawContent: d.rawContent,
-      formattedContent: d.formattedContent ?? null,
-      imageUrl: d.imageUrl ?? null,
-      status: d.status ?? "draft",
-    })
-    .returning();
+  const started = Date.now();
+  const requestId = requestCorrelationId(req);
+  try {
+    const [row] = await db
+      .insert(posts)
+      .values({
+        userId: user.id,
+        title: d.title ?? null,
+        rawContent: d.rawContent,
+        formattedContent: d.formattedContent ?? null,
+        imageUrl: d.imageUrl ?? null,
+        status: "draft",
+      })
+      .returning();
 
-  if (!row) return jsonError("Failed to create post", 500);
-  return NextResponse.json({ data: rowToPost(row) }, { status: 201, headers: rl.headers });
+    if (!row) {
+      logOperation({
+        operation: "post.create",
+        outcome: "error",
+        durationMs: Date.now() - started,
+        requestId,
+        status: 500,
+      });
+      return jsonError("Failed to create post", 500);
+    }
+    return NextResponse.json({ data: rowToPost(row) }, { status: 201, headers: rl.headers });
+  } catch (error) {
+    logOperation({
+      operation: "post.create",
+      outcome: "error",
+      provider: errorName(error),
+      durationMs: Date.now() - started,
+      requestId,
+      status: 500,
+    });
+    return jsonError("Failed to create post", 500);
+  }
 }

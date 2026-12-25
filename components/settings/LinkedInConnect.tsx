@@ -85,7 +85,7 @@ export function LinkedInConnect({ status, displayName }: LinkedInConnectProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-3 rounded-lg border border-border bg-card">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="size-10 shrink-0 rounded bg-[#0A66C2] flex items-center justify-center text-white font-bold text-sm">
+        <div className="size-10 shrink-0 rounded bg-foreground flex items-center justify-center text-background font-bold text-sm">
           in
         </div>
         <div className="min-w-0">

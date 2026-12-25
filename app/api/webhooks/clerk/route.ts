@@ -1,25 +1,15 @@
 import { verifyWebhook } from "@clerk/nextjs/webhooks";
-import type { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
+import type { NextRequest } from "next/server";
 
+import { applyBillingSync } from "@/lib/billing/apply-billing-sync";
 import {
   syncRowFromSubscriptionItemPayload,
   syncRowFromSubscriptionPayload,
-  type BillingSyncRow,
 } from "@/lib/billing/clerk-billing-webhook";
+import { clerkProfileFromWebhookUser, upsertClerkUserProfile } from "@/lib/db/clerk-user";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { clerkProfileFromWebhookUser, upsertClerkUserProfile } from "@/lib/db/clerk-user";
-
-async function applyBillingSync(row: BillingSyncRow) {
-  await db
-    .update(users)
-    .set({
-      subscriptionStatus: row.subscriptionStatus,
-      subscriptionPlanId: row.subscriptionPlanId,
-    })
-    .where(eq(users.clerkId, row.clerkUserId));
-}
 
 export async function POST(req: NextRequest) {
   let evt;

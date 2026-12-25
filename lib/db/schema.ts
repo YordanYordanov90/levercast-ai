@@ -2,6 +2,13 @@ import { pgEnum, pgTable, text, timestamp, uuid, jsonb, uniqueIndex, index } fro
 
 export const postStatusEnum = pgEnum("post_status", ["draft", "pending", "published"]);
 
+export const deliveryOutcomeEnum = pgEnum("delivery_outcome", [
+  "in_progress",
+  "confirmed",
+  "failed",
+  "uncertain",
+]);
+
 export const socialPlatformEnum = pgEnum("social_platform", ["linkedin", "twitter"]);
 export const integrationStatusEnum = pgEnum("integration_status", ["disconnected", "connected", "error"]);
 
@@ -87,6 +94,53 @@ export const templates = pgTable("templates", {
 }, (table) => [
   index("templates_user_id_idx").on(table.userId),
 ]);
+
+/** One author confirmation (retry reuses the same id while content and accounts match). */
+export const publicationRequests = pgTable(
+  "publication_requests",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    contentFingerprint: text("content_fingerprint").notNull(),
+    linkedinAccountId: text("linkedin_account_id"),
+    twitterAccountId: text("twitter_account_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("publication_requests_user_post_idx").on(table.userId, table.postId),
+  ],
+);
+
+export const publicationDestinations = pgTable(
+  "publication_destinations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    publicationRequestId: uuid("publication_request_id")
+      .notNull()
+      .references(() => publicationRequests.id, { onDelete: "cascade" }),
+    platform: socialPlatformEnum("platform").notNull(),
+    outcome: deliveryOutcomeEnum("outcome").notNull().default("in_progress"),
+    sentText: text("sent_text").notNull(),
+    providerPayload: jsonb("provider_payload").$type<Record<string, unknown>>(),
+    errorMessage: text("error_message"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("publication_destinations_request_platform_unique").on(
+      table.publicationRequestId,
+      table.platform,
+    ),
+  ],
+);
 
 export const socialIntegrations = pgTable(
   "social_integrations",

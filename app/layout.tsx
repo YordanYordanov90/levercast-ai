@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, DM_Sans } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { ClerkProvider } from '@clerk/nextjs';
-import { dark } from '@clerk/themes';
 import { THEME_STORAGE_KEY } from "@/lib/theme-constants";
-
-const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-sans' });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,7 +30,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn("h-full", geistSans.variable, geistMono.variable, dmSans.variable)}
+      className={cn("h-full", geistSans.variable, geistMono.variable)}
       suppressHydrationWarning
     >
       <head>
@@ -53,72 +50,27 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full font-sans antialiased flex flex-col bg-background text-foreground">
         <ClerkProvider
           appearance={{
-            baseTheme: dark,
             variables: {
-              colorPrimary: '#e8721c',
-              colorBackground: '#1c1c1c',
-              colorInputBackground: '#252525',
-              colorInputText: '#f5f5f5',
-              colorText: '#f5f5f5',
-              colorTextSecondary: '#a6a6a6',
-              colorNeutral: '#ffffff',
-              colorShimmer: '#2a2a2a',
-              borderRadius: '0.5rem',
+              colorPrimary: 'var(--primary)',
+              colorPrimaryForeground: 'var(--primary-foreground)',
+              colorBackground: 'var(--card)',
+              colorForeground: 'var(--foreground)',
+              colorInput: 'var(--background)',
+              colorInputForeground: 'var(--foreground)',
+              colorMuted: 'var(--muted)',
+              colorMutedForeground: 'var(--muted-foreground)',
+              colorNeutral: 'var(--foreground)',
+              colorBorder: 'var(--border)',
+              colorRing: 'var(--ring)',
+              fontFamily: 'var(--font-geist-sans), sans-serif',
+              borderRadius: 'var(--radius)',
             },
             elements: {
-              formFieldLabel: { color: "#f5f5f5" },
-              formFieldInput: { color: "#f5f5f5" },
-              formFieldAction: { color: "#f5f5f5" },
-              headerTitle: { color: "#f5f5f5" },
-              headerSubtitle: { color: "#a6a6a6" },
-              dividerText: { color: "#a6a6a6" },
-              dividerLine: { borderColor: "#383838" },
-              footerActionText: { color: "#a6a6a6" },
-              footerActionLink: { color: "#f5f5f5" },
-              footer: { color: "#a6a6a6" },
-              footerPages: { color: "#a6a6a6" },
-              footerPagesLink: { color: "#a6a6a6" },
-              socialButtonsBlockButtonText: { color: "#f5f5f5" },
-              socialButtonsBlockButtonArrow: { color: "#f5f5f5" },
-              formFieldInputShowPasswordButton: { color: "#a6a6a6" },
-              // "Use passkey" / "Switch method" pill button top-right of card
-              alternativeMethodsBlockButton: { color: "#f5f5f5", borderColor: "#383838" },
-              alternativeMethodsBlockButtonText: { color: "#f5f5f5" },
-              badge: { color: "#f5f5f5", backgroundColor: "#2a2a2a", borderColor: "#383838" },
-              lastAuthenticationStrategyBadge: {
-                color: "#f5f5f5",
-                backgroundColor: "#2a2a2a",
-                border: "1px solid #383838",
-              },
-              identityPreviewText: { color: "#f5f5f5" },
-              identityPreviewEditButton: { color: "#e8721c" },
-              formButtonPrimary: { color: "#0f0f0f" },
-              formButtonReset: { color: "#f5f5f5" },
-              userButtonPopoverCard: {
-                backgroundColor: '#1c1c1c',
-                border: '1px solid #383838',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
-              },
-              userButtonPopoverMain: { backgroundColor: '#1c1c1c' },
-              userButtonPopoverActions: { backgroundColor: '#1c1c1c' },
-              userButtonPopoverActionButton: {
-                color: '#f5f5f5',
-              },
-              userButtonPopoverActionButton__manageAccount: {
-                color: '#f5f5f5',
-              },
-              userButtonPopoverActionButton__signOut: {
-                color: '#f5f5f5',
-              },
-              userButtonPopoverFooter: {
-                backgroundColor: '#181818',
-                borderTop: '1px solid #383838',
-              },
-              userPreviewMainIdentifier: { color: '#f5f5f5' },
-              userPreviewSecondaryIdentifier: { color: '#a6a6a6' },
+              formFieldAction: { color: 'var(--ember)' },
+              footerActionLink: { color: 'var(--ember)' },
             },
           }}
         >

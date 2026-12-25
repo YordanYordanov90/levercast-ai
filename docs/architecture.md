@@ -54,9 +54,13 @@ Both webhook URLs use the [same handler](../app/api/webhooks/clerk/route.ts). It
 
 ### Saving and publishing
 
-[EditPostClient](../app/(app)/edit-post/EditPostClient.tsx) holds the editable fields and last saved values. A debounced save creates or patches a draft. Publish also saves a draft first, then calls the [publish handler](../app/api/posts/%5Bid%5D/publish/route.ts). The handler checks ownership and processes LinkedIn before X. Each adapter obtains access for the current user and sends text.
+[EditPostClient](../app/(app)/edit-post/EditPostClient.tsx) holds the live draft separately from the snapshot submitted to the server. Saves run one at a time. A response updates the editor only when it still matches that snapshot and the open post. Newer typing, platform edits, and image changes stay in place and are saved next. A failed save stays in the error state until a deliberate retry. The first save navigates to the new post id without reloading over unsaved text.
 
-The final database update merges provider identifiers and timestamps into `formattedContent._publish`. Provider calls occur outside that write. An early return can lose a prior success. A normal partial success returns `publishResults` alongside `data`. The editor reads only `data`. [Ordinary edits](../app/api/posts/%5Bid%5D/route.ts) can replace the JSON field and status, so neither provides an immutable delivery history.
+Publish shows the resolved text, destinations, and text-only image notice. Confirmation stays locked, separately from draft saving, until that save and the provider call finish or the attempt exits. The lock is bound to the open post, navigation epoch, revision, selected accounts, and the exact reviewed text. If the draft changes before dispatch, publishing stops and the author reviews the latest text. The request sends that reviewed snapshot only. A failed save never starts publishing.
+
+A publish response updates the editor only when it still matches that confirmation and the open post. Newer typing, AI edits, and image changes stay in place, and the latest dirty revision is saved next. Delivery feedback is not applied after navigation to another post. A model response is ignored when the author has edited or navigated since the request started. The [publish handler](../app/api/posts/%5Bid%5D/publish/route.ts) checks ownership, validates only the selected destinations against the shared platform limits, and reads account readiness before the first provider call. It then processes LinkedIn before X.
+
+The publish handler claims each destination in `publication_destinations` (keyed by `publicationRequestId` and platform) before the first provider call, records outcomes immediately after each call, and still mirrors confirmed receipts into `formattedContent._publish` for legacy readers. Provider calls are not held inside a database transaction. Retries under the same request id skip confirmed destinations. [Ordinary edits](../app/api/posts/%5Bid%5D/route.ts) may replace platform text but keep `_publish` and cannot change status.
 
 ### Images and deletion
 
@@ -64,7 +68,7 @@ The [presign route](../app/api/uploads/presign/route.ts) validates declared size
 
 ## Verification priorities
 
-These are proposed regression checks for future changes. The repository currently has no automated test script.
+These are proposed regression checks for future changes. `npm test` runs Vitest against disposable PGlite, with Clerk, social providers, Redis, and R2 mocked at their existing boundaries. GitHub Actions runs that command with lint and TypeScript on a clean checkout.
 
 1. Delay a save, edit again and verify the older response cannot reset newer fields. Include first-save navigation.
 2. Mock each provider separately. Cover either destination failing, expired X authorization after LinkedIn success, a failed database write and retry. Preserve prior delivery records through edits.

@@ -2,6 +2,7 @@ import { desc, eq, isNull, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { getDbUserOrNull } from "@/lib/auth/api-user";
+import { canCreateSavedTemplate, resolveEffectiveTier } from "@/lib/billing/entitlements";
 import { db } from "@/lib/db";
 import { templates } from "@/lib/db/schema";
 import { rowToTemplate } from "@/lib/mappers/template-mapper";
@@ -48,7 +49,7 @@ export async function GET(req: Request) {
     .select()
     .from(templates)
     .where(whereClause)
-    .orderBy(desc(templates.createdAt))
+    .orderBy(desc(templates.createdAt), desc(templates.id))
     .limit(limit)
     .offset(offset);
 
@@ -66,6 +67,11 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const user = await getDbUserOrNull();
   if (!user) return jsonError("Unauthorized", 401);
+
+  const { tier } = await resolveEffectiveTier(user.clerkId);
+  if (!canCreateSavedTemplate(tier)) {
+    return jsonError("Template creation is not available on your plan", 403);
+  }
 
   const rl = await checkRateLimit("templatesWrite", user.id, {
     route: "/api/templates",

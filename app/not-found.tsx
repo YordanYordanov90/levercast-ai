@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 export default function NotFound() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen px-4 text-center animate-fade-in">
-      <AlertTriangle className="size-16 text-primary mb-6 animate-glow-pulse" />
+      <AlertTriangle className="size-16 text-ember mb-6" />
       <h1 className="text-7xl font-bold gradient-text mb-4">404</h1>
       <h2 className="text-2xl font-semibold mb-2">Page not found</h2>
       <p className="text-muted-foreground max-w-md mb-8">

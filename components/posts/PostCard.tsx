@@ -3,25 +3,18 @@
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { MoreVertical, Trash2 } from 'lucide-react'
-import { Post, PostStatus } from '@/types/post'
+import { Post } from '@/types/post'
 import { cn } from '@/lib/utils'
+import { postStatusStyle } from './status-style'
 
-const statusLeftBorder: Record<PostStatus, string> = {
-  draft: 'border-l-amber-500 hover:bg-amber-500/5',
-  pending: 'border-l-blue-500 hover:bg-blue-500/5',
-  published: 'border-l-emerald-500 hover:bg-emerald-500/5',
-}
-
-const statusStyles: Record<PostStatus, string> = {
-  draft: 'bg-muted text-muted-foreground',
-  pending: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
-  published: 'bg-green-500/20 text-green-700 dark:text-green-400'
-}
-
-const statusLabels: Record<PostStatus, string> = {
-  draft: 'Draft',
-  pending: 'Pending',
-  published: 'Published'
+function deliveryStatusHint(post: Post): string | null {
+  const destinations = post.publication?.destinations ?? []
+  if (destinations.length === 0) return null
+  if (destinations.some((d) => d.outcome === 'failed')) return 'Delivery incomplete'
+  if (destinations.some((d) => d.outcome === 'uncertain' || d.outcome === 'in_progress')) {
+    return 'Verify delivery'
+  }
+  return null
 }
 
 interface PostCardProps {
@@ -40,15 +33,13 @@ export function PostCard({ post, onDelete }: PostCardProps) {
       }
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setShowMenu(false)
-      }
+      if (event.key === 'Escape') setShowMenu(false)
     }
-    document.addEventListener('mousedown', handleClickOutside)
     document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('mousedown', handleClickOutside)
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('mousedown', handleClickOutside)
     }
   }, [])
 
@@ -59,11 +50,13 @@ export function PostCard({ post, onDelete }: PostCardProps) {
     setShowMenu(false)
   }
 
+  const deliveryHint = deliveryStatusHint(post)
+
   return (
     <div className={cn(
-      'relative group rounded-xl border border-border bg-card p-5 border-l-4 transition-all duration-200',
+      'relative group rounded-xl border border-border bg-card p-5 border-l-2 transition-all duration-200',
       'hover:shadow-lg hover:-translate-y-0.5',
-      statusLeftBorder[post.status]
+      postStatusStyle[post.status].border
     )}>
       <Link
         href={`/edit-post?id=${post.id}`}
@@ -77,11 +70,10 @@ export function PostCard({ post, onDelete }: PostCardProps) {
           <span
             className={cn(
               'rounded-full px-2 py-0.5 text-xs font-medium transition-transform duration-200 ease-out',
-              'group-hover:-translate-x-7',
-              statusStyles[post.status]
+              postStatusStyle[post.status].badge
             )}
           >
-            {statusLabels[post.status]}
+            {postStatusStyle[post.status].label}
           </span>
           <div ref={menuRef} className="relative">
             <button
@@ -125,6 +117,9 @@ export function PostCard({ post, onDelete }: PostCardProps) {
       <p className="relative z-10 text-sm text-muted-foreground line-clamp-2 mb-3">
         {post.excerpt}
       </p>
+      {deliveryHint && (
+        <p className="relative z-10 text-xs text-amber-700 dark:text-amber-400 mb-2">{deliveryHint}</p>
+      )}
 
       <div className="relative z-10 flex items-center gap-2 text-xs text-muted-foreground">
         <div className="flex gap-1">

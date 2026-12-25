@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { LINKEDIN_TEXT_MAX, TWITTER_TEXT_MAX } from "@/lib/platforms/text-limits";
+
 export const postStatusSchema = z.enum(["draft", "pending", "published"]);
 
 /** Max rows per list request (GET /api/posts, GET /api/templates). */
@@ -13,13 +15,21 @@ export const formattedContentSchema = z
   })
   .strict();
 
-/** Stricter caps for publish: Twitter API rejects >280 chars. */
+/**
+ * Draft storage may hold text that is too long for a destination.
+ * Publish checks only the platforms selected for that request.
+ */
 export const publishFormattedContentSchema = z
   .object({
     linkedin: z.string().max(50_000).optional(),
-    twitter: z.string().max(280).optional(),
+    twitter: z.string().max(50_000).optional(),
   })
   .strict();
+
+export const publishTextLimit: Record<"linkedin" | "twitter", number> = {
+  linkedin: LINKEDIN_TEXT_MAX,
+  twitter: TWITTER_TEXT_MAX,
+};
 
 function tryImageHost(envValue: string | undefined): string | null {
   const v = envValue?.trim();
@@ -65,12 +75,12 @@ const imageUrlSchema = z
       "Image URL must be https and use the same public host as your R2 config (R2_PUBLIC_BASE_URL and optional NEXT_PUBLIC_R2_PUBLIC_URL / R2_PUBLIC_URL).",
   });
 
+/** Author-editable fields. Status and delivery receipts are server-owned. */
 export const createPostSchema = z.object({
   title: z.string().max(500).optional().nullable(),
   rawContent: z.string().min(1).max(100_000),
   formattedContent: formattedContentSchema.optional(),
   imageUrl: imageUrlSchema.optional().nullable(),
-  status: postStatusSchema.optional(),
 });
 
 export const patchPostSchema = createPostSchema.partial();
@@ -91,11 +101,45 @@ export function resolveListPagination(q: {
   };
 }
 
-/** Body for POST /api/posts/[id]/publish — persists post + LinkedIn UGC when requested. */
-export const publishPostBodySchema = z.object({
-  title: z.string().max(500).optional().nullable(),
-  rawContent: z.string().min(1).max(100_000),
-  formattedContent: publishFormattedContentSchema,
-  imageUrl: imageUrlSchema.optional().nullable(),
-  publishTo: z.array(z.enum(["linkedin", "twitter"])).min(1),
-});
+/** Body for POST /api/posts/[id]/publish — persists post text, then sends selected destinations. */
+export const publishPostBodySchema = z
+  .object({
+    publicationRequestId: z.string().uuid(),
+    title: z.string().max(500).optional().nullable(),
+    rawContent: z.string().min(1).max(100_000),
+    formattedContent: publishFormattedContentSchema,
+    imageUrl: imageUrlSchema.optional().nullable(),
+    publishTo: z.array(z.enum(["linkedin", "twitter"])).min(1),
+  })
+  .superRefine((body, ctx) => {
+    const selected = new Set(body.publishTo);
+    for (const platform of selected) {
+      const specific = body.formattedContent[platform]?.trim() ?? "";
+      const text = specific || body.rawContent.trim();
+      const limit = publishTextLimit[platform];
+      if (!text) {
+        ctx.addIssue({
+          code: "custom",
+          message: `${platform === "linkedin" ? "LinkedIn" : "Twitter / X"} text is empty.`,
+          path: ["formattedContent", platform],
+        });
+        continue;
+      }
+      if (text.length > limit) {
+        ctx.addIssue({
+          code: "custom",
+          message: `${platform === "linkedin" ? "LinkedIn" : "Twitter / X"} text must be at most ${limit} characters.`,
+          path: ["formattedContent", platform],
+        });
+      }
+    }
+  });
+
+export function textForDestination(
+  platform: "linkedin" | "twitter",
+  formatted: { linkedin?: string; twitter?: string },
+  rawContent: string,
+): string {
+  const specific = formatted[platform]?.trim() ?? "";
+  return specific || rawContent.trim();
+}

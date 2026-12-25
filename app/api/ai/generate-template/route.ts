@@ -10,6 +10,7 @@ import {
   canGenerateAiPost,
   trackAiUsage,
 } from "@/lib/billing/subscription";
+import { errorName, logOperation, requestCorrelationId } from "@/lib/observability/operation-log";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
   generateTemplateOutputSchema,
@@ -36,6 +37,12 @@ export async function POST(req: Request) {
 
   const permission = await canGenerateAiPost(user.clerkId);
   if (!permission.allowed) {
+    logOperation({
+      operation: "ai.generate-template",
+      outcome: "denied",
+      requestId: requestCorrelationId(req),
+      status: 403,
+    });
     return NextResponse.json(
       {
         error: "AI generation limit reached",
@@ -97,7 +104,12 @@ export async function POST(req: Request) {
       { headers: rl.headers },
     );
   } catch (e) {
-    console.error("[ai/generate-template]", e);
+    logOperation({
+      operation: "ai.generate-template",
+      outcome: "error",
+      provider: errorName(e),
+      requestId: requestCorrelationId(req),
+    });
     return jsonError("Generation failed", 500);
   }
 }

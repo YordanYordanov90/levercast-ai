@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm'
+import { desc, eq, sql } from 'drizzle-orm'
 
 import { PostsView } from '@/components/posts/PostsView'
 import { ensureUser } from '@/lib/auth/ensure-user'
@@ -7,14 +7,29 @@ import { posts } from '@/lib/db/schema'
 import { rowToPost } from '@/lib/mappers/post-mapper'
 import { MAX_LIST_LIMIT } from '@/lib/validations/post'
 
+import type { ListMeta } from '@/lib/api/fetch-json'
+
 export default async function PostsPage() {
   const user = await ensureUser()
+  const whereClause = eq(posts.userId, user.id)
+  const [countRow] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(posts)
+    .where(whereClause)
+  const total = countRow?.count ?? 0
   const rows = await db
     .select()
     .from(posts)
-    .where(eq(posts.userId, user.id))
-    .orderBy(desc(posts.updatedAt))
+    .where(whereClause)
+    .orderBy(desc(posts.updatedAt), desc(posts.id))
     .limit(MAX_LIST_LIMIT)
 
-  return <PostsView initialPosts={rows.map(rowToPost)} />
+  const initialMeta: ListMeta = {
+    limit: MAX_LIST_LIMIT,
+    offset: 0,
+    total,
+    hasMore: rows.length < total,
+  }
+
+  return <PostsView initialPosts={rows.map(rowToPost)} initialMeta={initialMeta} />
 }

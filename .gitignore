@@ -42,3 +42,5 @@ next-env.d.ts
 
 # documents
 
+# Clerk configuration can include secrets
+/.clerk/

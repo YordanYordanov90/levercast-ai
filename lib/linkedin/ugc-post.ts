@@ -3,10 +3,12 @@
  * @see https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/ugc-post-api
  */
 
+import { LINKEDIN_TEXT_MAX } from "@/lib/platforms/text-limits";
+
 const UGC_POSTS_URL = "https://api.linkedin.com/v2/ugcPosts";
 
 /** LinkedIn share commentary limit (conservative). */
-export const LINKEDIN_SHARE_TEXT_MAX = 3000;
+export const LINKEDIN_SHARE_TEXT_MAX = LINKEDIN_TEXT_MAX;
 
 export async function publishMemberFeedShare(args: {
   accessToken: string;
@@ -52,16 +54,7 @@ export async function publishMemberFeedShare(args: {
 
   const json: unknown = await res.json().catch(() => ({}));
   if (!res.ok) {
-    let msg = `LinkedIn returned ${res.status}`;
-    if (typeof json === "object" && json !== null) {
-      const o = json as Record<string, unknown>;
-      if (typeof o.message === "string") msg = o.message;
-      else if (Array.isArray(o.errorDetails) && o.errorDetails[0]) {
-        const d = o.errorDetails[0] as Record<string, unknown>;
-        if (typeof d.message === "string") msg = d.message;
-      }
-    }
-    throw new Error(msg);
+    throw new Error("LinkedIn publish failed");
   }
 
   /** LinkedIn often returns the URN only in `x-restli-id` on 201 Created. */

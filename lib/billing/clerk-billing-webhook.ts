@@ -35,8 +35,6 @@ const billingSubscriptionPayloadSchema = z.object({
 export const subscriptionPayloadSchema = billingSubscriptionPayloadSchema;
 export const subscriptionItemPayloadSchema = billingSubscriptionItemSchema;
 
-type BillingPayer = z.infer<typeof billingPayerSchema>;
-type BillingPlanRef = z.infer<typeof billingPlanRefSchema>;
 type BillingSubscriptionItemPayload = z.infer<typeof billingSubscriptionItemSchema>;
 type BillingSubscriptionPayload = z.infer<typeof billingSubscriptionPayloadSchema>;
 
@@ -164,6 +162,14 @@ export function syncRowFromSubscriptionItemPayload(
 
   if (isDefaultPlan || !planKey) {
     return { clerkUserId, subscriptionStatus: "active", subscriptionPlanId: null };
+  }
+
+  if (d.status === "active") {
+    return { clerkUserId, subscriptionStatus: "active", subscriptionPlanId: planKey };
+  }
+
+  if (d.status === "trialing") {
+    return { clerkUserId, subscriptionStatus: "trialing", subscriptionPlanId: planKey };
   }
 
   return {

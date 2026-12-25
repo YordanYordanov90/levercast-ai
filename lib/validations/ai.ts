@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { LINKEDIN_TEXT_MAX, NEW_PROMPT_MAX, TWITTER_TEXT_MAX } from "@/lib/platforms/text-limits";
+
 export const aiPlatformSchema = z.enum(["linkedin", "twitter"]);
 
 export const generatePostRequestSchema = z.object({
@@ -7,7 +9,7 @@ export const generatePostRequestSchema = z.object({
   title: z.string().max(500).optional(),
   platforms: z.array(aiPlatformSchema).min(1).max(2).default(["linkedin", "twitter"]),
   /** Optional template body; capped to limit prompt-injection surface. */
-  templatePrompt: z.string().max(3000).optional(),
+  templatePrompt: z.string().max(NEW_PROMPT_MAX).optional(),
 });
 
 /**
@@ -15,8 +17,8 @@ export const generatePostRequestSchema = z.object({
  * Both strings are always returned; use "" for platforms not requested (see API route + prompt).
  */
 export const generatePostOutputSchema = z.object({
-  linkedin: z.string().max(3000),
-  twitter: z.string().max(280),
+  linkedin: z.string().max(LINKEDIN_TEXT_MAX),
+  twitter: z.string().max(TWITTER_TEXT_MAX),
 });
 
 export const generateTemplateRequestSchema = z.object({
@@ -34,5 +36,5 @@ export const generateTemplateOutputSchema = z.object({
   name: z.string().min(1).max(200),
   description: z.string().max(2000),
   category: z.string().min(1).max(200),
-  prompt: z.string().min(1).max(3500),
+  prompt: z.string().min(1).max(NEW_PROMPT_MAX),
 });

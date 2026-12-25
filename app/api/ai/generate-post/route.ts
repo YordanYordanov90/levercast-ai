@@ -6,6 +6,7 @@ import {
 } from "@/lib/ai/prompts";
 import { getOpenAiModel } from "@/lib/ai/openai-model";
 import { getDbUserOrNull } from "@/lib/auth/api-user";
+import { errorName, logOperation, requestCorrelationId } from "@/lib/observability/operation-log";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
   canGenerateAiPost,
@@ -37,6 +38,12 @@ export async function POST(req: Request) {
   // Check subscription tier and usage limits
   const permission = await canGenerateAiPost(user.clerkId);
   if (!permission.allowed) {
+    logOperation({
+      operation: "ai.generate-post",
+      outcome: "denied",
+      requestId: requestCorrelationId(req),
+      status: 403,
+    });
     return NextResponse.json(
       {
         error: "AI generation limit reached",
@@ -109,7 +116,12 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ data }, { headers: rl.headers });
   } catch (e) {
-    console.error("[ai/generate-post]", e);
+    logOperation({
+      operation: "ai.generate-post",
+      outcome: "error",
+      provider: errorName(e),
+      requestId: requestCorrelationId(req),
+    });
     return jsonError("Generation failed", 500);
   }
 }

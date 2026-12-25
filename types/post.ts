@@ -1,3 +1,5 @@
+import type { PostPublication } from "@/lib/validations/publish-response";
+
 export type PostStatus = "draft" | "pending" | "published";
 
 export interface PostPlatform {
@@ -18,4 +20,6 @@ export interface Post {
   imageUrl?: string;
   createdAt: string;
   updatedAt: string;
+  /** Latest durable (or legacy) per-destination delivery evidence when loaded from the API. */
+  publication?: PostPublication;
 }
