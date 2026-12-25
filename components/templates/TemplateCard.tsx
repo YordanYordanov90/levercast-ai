@@ -20,7 +20,7 @@ export function TemplateCard({ template, onEdit, onDeleteRequest }: TemplateCard
   const canManage = !template.isSystem && onEdit && onDeleteRequest
 
   return (
-    <article className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5 sm:p-6">
+    <article className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5 page-sm:p-6">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-semibold">{template.name}</h2>

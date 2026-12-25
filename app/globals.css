@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Use the page's available inline size even when CSS zoom leaves the viewport unchanged. */
+@custom-variant page-sm (@container page (width >= theme(--breakpoint-sm)));
+@custom-variant page-md (@container page (width >= theme(--breakpoint-md)));
+@custom-variant page-lg (@container page (width >= theme(--breakpoint-lg)));
+@custom-variant page-xl (@container page (width >= theme(--breakpoint-xl)));
+@custom-variant page-2xl (@container page (width >= theme(--breakpoint-2xl)));
+
 /* Carbon & Ember · shared surfaces and interactive colors */
 :root {
   --background: #f7f7f7;

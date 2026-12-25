@@ -42,13 +42,13 @@ export default async function DashboardPage() {
     .map(rowToPost)
   const now = new Date().getTime()
   const columns =
-    'grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr]'
+    'grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 page-lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr]'
 
   return (
-    <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-8 xl:px-14 xl:pt-14 xl:pb-10">
+    <div className="mx-auto max-w-[1360px] px-4 py-8 page-sm:px-8 page-xl:px-14 page-xl:pt-14 page-xl:pb-10">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold xl:text-[3.25rem] xl:leading-tight">Dashboard</h1>
-        <Button asChild size="lg" className="xl:h-14 xl:px-7 xl:text-xl">
+        <h1 className="text-3xl font-semibold page-xl:text-[3.25rem] page-xl:leading-tight">Dashboard</h1>
+        <Button asChild size="lg" className="page-xl:h-14 page-xl:px-7 page-xl:text-xl">
           <Link href="/edit-post">
             <Plus aria-hidden="true" className="size-5" />
             {total ? 'New post' : 'Start your first post'}
@@ -62,24 +62,24 @@ export default async function DashboardPage() {
       )}
       {resume.length > 0 && (
         <section className="mt-12">
-          <h2 className="mb-3 text-xl font-semibold xl:text-3xl">Continue writing</h2>
+          <h2 className="mb-3 text-xl font-semibold page-xl:text-3xl">Continue writing</h2>
           {resume.map((post) => (
             <Link
               key={post.id}
               href={`/edit-post?id=${post.id}`}
-              className="flex items-center gap-4 border-b py-6 hover:bg-muted/50 xl:gap-6"
+              className="flex items-center gap-4 border-b py-6 hover:bg-muted/50 page-xl:gap-6"
             >
-              <span className="hidden rounded-xl bg-sidebar p-4 sm:block">
+              <span className="hidden rounded-xl bg-sidebar p-4 page-sm:block">
                 <FileText aria-hidden="true" className="size-6" />
               </span>
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-lg font-semibold xl:text-[1.625rem]">{post.title}</h3>
-                <p className="my-1 truncate text-muted-foreground xl:text-xl">{post.excerpt}</p>
-                <time dateTime={post.updatedAt} className="text-sm text-muted-foreground xl:text-base">
+                <h3 className="truncate text-lg font-semibold page-xl:text-[1.625rem]">{post.title}</h3>
+                <p className="my-1 truncate text-muted-foreground page-xl:text-xl">{post.excerpt}</p>
+                <time dateTime={post.updatedAt} className="text-sm text-muted-foreground page-xl:text-base">
                   Edited {updatedLabel(post.updatedAt, now)}
                 </time>
               </div>
-              <span className="flex items-center gap-2 font-medium xl:text-xl">
+              <span className="flex items-center gap-2 font-medium page-xl:text-xl">
                 Resume <ArrowRight aria-hidden="true" className="size-5" />
               </span>
             </Link>
@@ -89,17 +89,17 @@ export default async function DashboardPage() {
       {recent.length > 0 && (
         <section className="mt-12">
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-semibold xl:text-3xl">Recent activity</h2>
+            <h2 className="text-xl font-semibold page-xl:text-3xl">Recent activity</h2>
             <Link
               href="/posts"
-              className="flex items-center gap-2 text-muted-foreground hover:underline xl:text-lg"
+              className="flex items-center gap-2 text-muted-foreground hover:underline page-xl:text-lg"
             >
               View all <ArrowRight aria-hidden="true" className="size-5" />
             </Link>
           </div>
           <div
             aria-hidden="true"
-            className={`${columns} hidden border-b py-3 font-medium text-muted-foreground lg:grid`}
+            className={`${columns} hidden border-b py-3 font-medium text-muted-foreground page-lg:grid`}
           >
             <span>Post</span>
             <span>Platforms</span>
@@ -110,14 +110,14 @@ export default async function DashboardPage() {
             <Link
               key={post.id}
               href={`/edit-post?id=${post.id}`}
-              className={`${columns} grid border-b py-4 text-sm hover:bg-muted/50 xl:text-xl`}
+              className={`${columns} grid border-b py-4 text-sm hover:bg-muted/50 page-xl:text-xl`}
             >
-              <span className="col-span-2 truncate font-medium lg:col-auto">{post.title}</span>
+              <span className="col-span-2 truncate font-medium page-lg:col-auto">{post.title}</span>
               <span className="flex gap-3">
                 {post.platforms.map(({ name }) => (
                   <span key={name}>
                     <span className="sr-only">{name === 'linkedin' ? 'LinkedIn' : 'X'} version</span>
-                    <PlatformIcon platform={name} className="size-5 xl:size-6" />
+                    <PlatformIcon platform={name} className="size-5 page-xl:size-6" />
                   </span>
                 ))}
                 {!post.platforms.length && <span className="text-muted-foreground">—</span>}
@@ -128,7 +128,7 @@ export default async function DashboardPage() {
                 />
                 {postStatusStyle[post.status].label}
               </span>
-              <time className="col-span-2 text-muted-foreground lg:col-auto" dateTime={post.updatedAt}>
+              <time className="col-span-2 text-muted-foreground page-lg:col-auto" dateTime={post.updatedAt}>
                 {updatedLabel(post.updatedAt, now)}
               </time>
             </Link>
@@ -136,7 +136,7 @@ export default async function DashboardPage() {
         </section>
       )}
       {total > 0 && (
-        <footer className="mt-8 flex flex-wrap gap-x-6 gap-y-2 tabular-nums text-muted-foreground xl:text-lg">
+        <footer className="mt-8 flex flex-wrap gap-x-6 gap-y-2 tabular-nums text-muted-foreground page-xl:text-lg">
           <span>
             {total} {total === 1 ? 'post' : 'posts'}
           </span>

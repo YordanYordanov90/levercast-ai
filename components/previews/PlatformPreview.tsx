@@ -29,7 +29,7 @@ export function PlatformPreview({
   const over = length > limit
 
   return (
-    <div className="rounded-xl border bg-card p-5 dark:border-input xl:p-7">
+    <div className="rounded-xl border bg-card p-5 dark:border-input page-xl:p-7">
       <div className="flex items-center gap-3">
         {authorAvatarUrl ? (
           <Image
@@ -37,18 +37,18 @@ export function PlatformPreview({
             alt=""
             width={56}
             height={56}
-            className="size-11 shrink-0 rounded-full object-cover xl:size-14"
+            className="size-11 shrink-0 rounded-full object-cover page-xl:size-14"
           />
         ) : (
           <span
             aria-hidden="true"
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-muted font-medium xl:size-14"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-muted font-medium page-xl:size-14"
           >
             {initialsFromDisplayName(authorName)}
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-semibold xl:text-xl">{authorName}</p>
+          <p className="truncate text-lg font-semibold page-xl:text-xl">{authorName}</p>
           {byline && <p className="truncate text-sm text-muted-foreground">{byline}</p>}
         </div>
         <button
@@ -68,7 +68,7 @@ export function PlatformPreview({
         aria-label={`Edit ${label} content`}
         aria-describedby={`${platform}-count`}
         aria-invalid={over}
-        className="mt-6 block max-h-[50dvh] min-h-48 w-full resize-y rounded bg-transparent text-lg leading-relaxed [field-sizing:content] xl:text-2xl xl:leading-relaxed"
+        className="mt-6 block max-h-[50dvh] min-h-48 w-full resize-y rounded bg-transparent text-lg leading-relaxed [field-sizing:content] page-xl:text-2xl page-xl:leading-relaxed"
       />
       <p
         id={`${platform}-count`}

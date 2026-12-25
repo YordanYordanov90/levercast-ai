@@ -12,12 +12,13 @@ export function ProfileDropdown({ collapsed = false }: ProfileDropdownProps) {
   const { user } = useUser()
   if (collapsed) {
     return (
-      <div className="flex justify-center">
+      <div className="flex flex-col items-center gap-3">
         <UserButton>
           <UserButton.MenuItems>
             <UserButton.Link label="Billing" href="/billing" labelIcon={<CreditCard className="w-4 h-4" />} />
           </UserButton.MenuItems>
         </UserButton>
+        <ThemeToggle />
       </div>
     )
   }

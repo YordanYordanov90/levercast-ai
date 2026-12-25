@@ -10,7 +10,7 @@ interface AppTopbarProps {
 
 export function AppTopbar({ onOpenNav, title }: AppTopbarProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 md:hidden">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 page-md:hidden">
       <div className="flex h-14 items-center gap-3 px-4">
         <Button
           type="button"

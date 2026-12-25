@@ -13,14 +13,14 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        'sticky top-0 flex h-dvh overflow-y-auto flex-col border-r border-sidebar-border bg-sidebar transition-all duration-300',
-        collapsed ? 'w-16' : 'w-52 lg:w-60 xl:w-[18vw] xl:max-w-72',
+        'sticky top-0 flex h-dvh overflow-y-auto flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-150',
+        collapsed ? 'w-16' : 'w-52 page-lg:w-60 page-xl:w-[18cqw] page-xl:max-w-72',
       )}
     >
       <div className={cn('flex flex-1 flex-col gap-8 py-7', collapsed ? 'px-2' : 'px-4')}>
         <div className={cn('flex items-center gap-2', collapsed && 'justify-center')}>
           {!collapsed && (
-            <div className="flex items-center gap-2 px-2 text-2xl xl:text-[clamp(1.625rem,2.1vw,2rem)] tracking-tighter font-bold text-sidebar-foreground">
+            <div className="flex items-center gap-2 px-2 text-2xl page-xl:text-[clamp(1.625rem,2.1cqw,2rem)] tracking-tighter font-bold text-sidebar-foreground">
               <Zap className="size-7 fill-primary text-primary" aria-hidden="true" /> Levercast
             </div>
           )}
@@ -38,7 +38,7 @@ export function Sidebar() {
             onClick={() => setCollapsed(!collapsed)}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!collapsed}
-            className={cn('hidden md:flex w-full text-muted-foreground', collapsed && 'justify-center')}
+            className={cn('hidden page-md:flex w-full text-muted-foreground', collapsed && 'justify-center')}
           >
             {collapsed ? (
               <ChevronRight className="size-4" />

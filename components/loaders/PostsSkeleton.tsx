@@ -5,7 +5,7 @@ export function PostsSkeleton() {
     <div
       role="status"
       aria-label="Loading posts"
-      className="mx-auto max-w-[1360px] px-4 py-8 sm:px-8 xl:p-14"
+      className="mx-auto max-w-[1360px] px-4 py-8 page-sm:px-8 page-xl:p-14"
     >
       <Skeleton className="mb-12 h-12 w-36" />
       <Skeleton className="mb-6 h-9 w-full max-w-sm" />

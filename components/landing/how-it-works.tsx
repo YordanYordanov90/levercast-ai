@@ -14,7 +14,7 @@ export function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="mx-auto grid scroll-mt-20 max-w-6xl gap-8 px-6 py-20 md:grid-cols-[1fr_2fr] md:py-32"
+      className="mx-auto grid scroll-mt-32 max-w-6xl gap-8 px-6 py-20 page-md:grid-cols-[1fr_2fr] page-md:py-32"
     >
       <h2 className="text-4xl font-semibold">How it works</h2>
       <dl className="divide-y">

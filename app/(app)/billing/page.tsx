@@ -73,7 +73,7 @@ export default async function BillingPage() {
               <summary className="cursor-pointer text-sm font-medium text-ember">
                 Compare plan features
               </summary>
-              <div className="mt-5 grid gap-6 sm:grid-cols-2">
+              <div className="mt-5 grid gap-6 page-sm:grid-cols-2">
                 {Object.values(PLAN_COPY).map((option) => (
                   <div key={option.id}>
                     <h3 className="mb-3 text-lg font-semibold">{option.displayName}</h3>

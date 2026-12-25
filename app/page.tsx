@@ -19,10 +19,10 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <main className="@container/page min-h-screen">
       <Navbar />
       <Hero />
-      <div className="mx-auto max-w-[1536px] px-4 sm:px-8">
+      <div className="mx-auto max-w-[1536px] px-4 page-sm:px-8">
         <AppPreview />
       </div>
       <HowItWorks />

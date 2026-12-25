@@ -8,7 +8,7 @@ export function Pricing() {
     <section id="pricing" className="scroll-mt-32 border-y bg-card px-6 py-16">
       <div className="mx-auto max-w-6xl">
         <h2 className="mb-10 text-4xl font-semibold">Pricing</h2>
-        <div className="grid gap-10 md:grid-cols-2 md:gap-16">
+        <div className="grid gap-10 page-md:grid-cols-2 page-md:gap-16">
           {LANDING_PLANS.map((plan) => (
             <article key={plan.id} className="flex flex-col items-start gap-5">
               <h3 className="text-2xl font-semibold">{plan.displayName}</h3>

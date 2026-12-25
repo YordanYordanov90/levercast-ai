@@ -40,8 +40,8 @@ export function WorkspaceDialog({ children, onDismiss, busy, drawer, destructive
           }}
           className={
             drawer
-              ? 'workspace-dialog fixed inset-y-0 left-0 z-50 w-[min(20rem,85vw)] bg-sidebar text-sidebar-foreground shadow-xl'
-              : `workspace-dialog fixed inset-0 z-50 m-auto h-fit max-h-[90dvh] w-[calc(100%-2rem)] scroll-py-3 overflow-y-auto rounded-lg border bg-card p-5 shadow-lg sm:p-6 ${destructive ? 'max-w-md' : 'max-w-lg'}`
+              ? 'workspace-dialog fixed inset-y-0 left-0 z-50 flex w-[min(20rem,90%)] flex-col bg-sidebar text-sidebar-foreground shadow-xl'
+              : `workspace-dialog fixed inset-0 z-50 m-auto h-fit max-h-[90%] w-[calc(100%-2rem)] scroll-py-3 overflow-y-auto rounded-lg border bg-card p-5 shadow-lg sm:p-6 ${destructive ? 'max-w-md' : 'max-w-lg'}`
           }
         >
           {children}

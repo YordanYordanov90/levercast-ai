@@ -32,7 +32,7 @@ export function NavItem({ href, label, icon: Icon, collapsed, onNavigate }: NavI
       href={href}
       onClick={onNavigate}
       className={cn(
-        'flex items-center gap-3 rounded-lg px-3 py-3 text-base text-foreground xl:text-lg transition-colors',
+        'flex items-center gap-3 rounded-lg px-3 py-3 text-base text-foreground page-xl:text-lg transition-colors',
         'hover:bg-accent hover:text-accent-foreground',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         href === '/edit-post' && 'mb-4 justify-center border border-muted-foreground font-medium',
@@ -40,6 +40,7 @@ export function NavItem({ href, label, icon: Icon, collapsed, onNavigate }: NavI
         collapsed && 'justify-center px-0',
         isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
       )}
+      title={collapsed ? label : undefined}
       aria-current={isActive ? 'page' : undefined}
     >
       <Icon aria-hidden="true" className="size-5 shrink-0" />

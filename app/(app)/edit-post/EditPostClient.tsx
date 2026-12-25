@@ -897,7 +897,7 @@ export function EditPostClient({
 
   if (loading) {
     return (
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="p-6 page-lg:p-8 max-w-7xl mx-auto">
         <EditorSkeleton />
       </div>
     )
@@ -925,16 +925,16 @@ export function EditPostClient({
           setShowOriginal(false)
           setVersion(platform)
         }}
-        className="flex items-center gap-2 border-b-[3px] border-transparent px-2 py-3 font-medium aria-pressed:border-ember xl:text-xl"
+        className="flex items-center gap-2 border-b-[3px] border-transparent px-2 py-3 font-medium aria-pressed:border-ember page-xl:text-xl"
       >
         <PlatformIcon platform={platform} className="size-5" />
         {platform === 'linkedin' ? 'LinkedIn' : 'X'}
       </button>
     ))
   return (
-    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col md:min-h-dvh">
-      <header className="sticky top-14 z-20 [@media(max-height:32rem)]:static flex flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-3 md:top-0 lg:px-8 dark:bg-background">
-        <div className="flex min-w-0 flex-1 items-center gap-3 text-base xl:text-xl">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col page-md:min-h-dvh">
+      <header className="sticky top-14 z-20 [@media(max-height:32rem)]:static flex flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-3 page-md:top-0 page-lg:px-8 dark:bg-background">
+        <div className="flex min-w-0 flex-1 items-center gap-3 text-base page-xl:text-xl">
           <Link href="/posts" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
             <ArrowLeft className="size-5" />
             Posts
@@ -944,7 +944,7 @@ export function EditPostClient({
           </span>
           <h1 className="truncate font-semibold">{title.trim() || heading}</h1>
         </div>
-        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 page-sm:w-auto">
           <SaveStatusIndicator status={indicatorStatus} lastSaved={lastSaved} />
           <Button
             type="button"
@@ -964,7 +964,7 @@ export function EditPostClient({
           <Button
             type="button"
             onClick={handlePublish}
-            className="gap-1 px-2 sm:px-5 xl:h-12 xl:text-xl"
+            className="gap-1 px-2 page-sm:px-5 page-xl:h-12 page-xl:text-xl"
             disabled={publishing || saveStatus === 'saving'}
           >
             {publishing ? 'Publishing…' : 'Review & publish'} <ArrowRight aria-hidden="true" />
@@ -979,7 +979,7 @@ export function EditPostClient({
           </button>
         </p>
       )}
-      <div role="group" aria-label="Editor views" className="flex justify-around border-b text-sm lg:hidden">
+      <div role="group" aria-label="Editor views" className="flex justify-around border-b text-sm page-lg:hidden">
         <button
           type="button"
           aria-pressed={showOriginal}
@@ -990,12 +990,12 @@ export function EditPostClient({
         </button>
         {versionButtons(true)}
       </div>
-      <div className="grid flex-1 grid-rows-[1fr_auto] lg:grid-cols-2">
+      <div className="grid flex-1 grid-rows-[1fr_auto] page-lg:grid-cols-2">
         <section
           aria-label="Original idea"
-          className={`${showOriginal ? 'flex' : 'hidden'} min-w-0 flex-col p-4 lg:row-span-2 lg:flex lg:border-r lg:p-7 xl:pt-12`}
+          className={`${showOriginal ? 'flex' : 'hidden'} min-w-0 flex-col p-4 page-lg:row-span-2 page-lg:flex page-lg:border-r page-lg:p-7 page-xl:pt-12`}
         >
-          <h2 className="hidden self-start rounded-md bg-muted px-3 py-1 font-medium lg:block">
+          <h2 className="hidden self-start rounded-md bg-muted px-3 py-1 font-medium page-lg:block">
             Original idea
           </h2>
           <label className="sr-only" htmlFor="title">
@@ -1011,7 +1011,7 @@ export function EditPostClient({
               setTitle(e.target.value)
             }}
             placeholder="Untitled post"
-            className="mt-7 w-full min-w-0 rounded bg-transparent text-[clamp(1.25rem,6.6vw,1.875rem)] font-bold tracking-tight text-ellipsis lg:text-[clamp(1.625rem,2.6vw,2rem)] xl:text-[clamp(2rem,2.85vw,2.75rem)] xl:leading-tight"
+            className="mt-7 w-full min-w-0 rounded bg-transparent text-[clamp(1.25rem,6.6cqw,1.875rem)] font-bold tracking-tight text-ellipsis page-lg:text-[clamp(1.625rem,2.6cqw,2rem)] page-xl:text-[clamp(2rem,2.85cqw,2.75rem)] page-xl:leading-tight"
           />
           <label className="sr-only" htmlFor="content">
             Content
@@ -1025,13 +1025,13 @@ export function EditPostClient({
               setContent(e.target.value)
             }}
             placeholder="Write your post content here..."
-            className="mt-5 min-h-40 w-full flex-1 resize-none rounded bg-transparent text-lg leading-relaxed xl:text-2xl"
+            className="mt-5 min-h-40 w-full flex-1 resize-none rounded bg-transparent text-lg leading-relaxed page-xl:text-2xl"
             aria-describedby="content-hint"
           />
           <p id="content-hint" className="sr-only">
             A blank platform version uses this original text.
           </p>
-          <div className="mt-6 grid items-start gap-5 border-t pt-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="mt-6 grid items-start gap-5 border-t pt-5 page-sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <div>
               <label htmlFor="formatting-template" className="block text-sm font-medium mb-2">
                 Template
@@ -1118,7 +1118,7 @@ export function EditPostClient({
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Button
               variant="contrast"
-              className="xl:h-12 xl:text-lg"
+              className="page-xl:h-12 page-xl:text-lg"
               onClick={() => void handleGenerate()}
               aria-busy={aiGenerating}
               disabled={aiGenerating}
@@ -1136,10 +1136,10 @@ export function EditPostClient({
         </section>
         <section
           aria-label="Platform versions"
-          className={`${showOriginal ? 'hidden' : 'flex'} min-w-0 flex-col p-4 lg:flex lg:p-7 xl:pt-12`}
+          className={`${showOriginal ? 'hidden' : 'flex'} min-w-0 flex-col p-4 page-lg:flex page-lg:p-7 page-xl:pt-12`}
         >
-          <h2 className="hidden text-3xl font-semibold lg:block">Platform versions</h2>
-          <div role="group" aria-label="Preview platform" className="mt-5 mb-8 hidden gap-6 border-b lg:flex">
+          <h2 className="hidden text-3xl font-semibold page-lg:block">Platform versions</h2>
+          <div role="group" aria-label="Preview platform" className="mt-5 mb-8 hidden gap-6 border-b page-lg:flex">
             {versionButtons(false)}
           </div>
           <div className="version-panel" hidden={version !== 'linkedin'}>
@@ -1168,7 +1168,7 @@ export function EditPostClient({
             />
           </div>
         </section>
-        <div className="mx-4 min-w-0 lg:col-start-2 lg:mx-7">
+        <div className="mx-4 min-w-0 page-lg:col-start-2 page-lg:mx-7">
           {publication && publication.destinations.length > 0 && (
             <section className="mb-8" aria-labelledby="delivery-status-title">
               <h2 id="delivery-status-title" className="text-lg font-semibold mb-3">
@@ -1178,7 +1178,7 @@ export function EditPostClient({
                 {publication.destinations.map((destination) => (
                   <li
                     key={destination.platform}
-                    className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-1 text-sm page-sm:flex-row page-sm:items-center page-sm:justify-between"
                   >
                     <span className="font-medium">{platformLabel(destination.platform)}</span>
                     <span className="text-muted-foreground">
@@ -1207,7 +1207,7 @@ export function EditPostClient({
               Retry failed destinations
             </Button>
           )}
-          <fieldset className="flex min-w-0 flex-wrap items-center gap-x-6 border-t py-4 xl:text-lg">
+          <fieldset className="flex min-w-0 flex-wrap items-center gap-x-6 border-t py-4 page-xl:text-lg">
             <legend className="sr-only">Publish to</legend>
             <span aria-hidden="true" className="font-medium">
               Publish to
@@ -1242,33 +1242,31 @@ export function EditPostClient({
           ref={openReview}
           onCancel={() => setPublishPreview(null)}
           aria-labelledby="publish-confirm-title"
-          className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-border bg-card p-0 text-foreground shadow-lg backdrop:bg-black/60"
+          className="m-auto max-h-[90%] w-[calc(100%-2rem)] max-w-lg flex-col rounded-lg border border-border bg-card p-4 text-foreground shadow-lg open:flex backdrop:bg-black/60 sm:p-5"
         >
-          <div className="flex max-h-[85dvh] flex-col p-5">
-            <h2 tabIndex={-1} id="publish-confirm-title" className="text-lg font-semibold">
-              Review before publishing
-            </h2>
-            <div className="mt-4 space-y-4 overflow-y-auto overscroll-contain [overflow-wrap:anywhere]">
-              {publishPreview.destinations.map((destination) => (
-                <div key={destination.id}>
-                  <p className="text-sm font-medium">{destination.label}</p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{destination.text}</p>
-                </div>
-              ))}
-              {publishPreview.imageOmitted && (
-                <p className="text-sm text-muted-foreground">
-                  The image stays on this draft. LinkedIn and X receive text only.
-                </p>
-              )}
-            </div>
-            <div className="mt-6 flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setPublishPreview(null)}>
-                Cancel
-              </Button>
-              <Button type="button" onClick={() => void confirmPublish()} disabled={publishing}>
-                Publish now
-              </Button>
-            </div>
+          <h2 tabIndex={-1} id="publish-confirm-title" className="text-lg font-semibold">
+            Review before publishing
+          </h2>
+          <div className="my-3 min-h-12 space-y-4 overflow-y-auto overscroll-contain [overflow-wrap:anywhere]">
+            {publishPreview.destinations.map((destination) => (
+              <div key={destination.id}>
+                <p className="text-sm font-medium">{destination.label}</p>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{destination.text}</p>
+              </div>
+            ))}
+            {publishPreview.imageOmitted && (
+              <p className="text-sm text-muted-foreground">
+                The image stays on this draft. LinkedIn and X receive text only.
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setPublishPreview(null)}>
+              Cancel
+            </Button>
+            <Button type="button" onClick={() => void confirmPublish()} disabled={publishing}>
+              Publish now
+            </Button>
           </div>
         </dialog>
       )}

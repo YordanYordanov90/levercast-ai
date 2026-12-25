@@ -292,7 +292,7 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
         />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid gap-5 page-sm:grid-cols-2 page-md:grid-cols-1 page-lg:grid-cols-2 page-2xl:grid-cols-3">
         {filteredTemplates.map((template) => (
           <TemplateCard
             key={template.id}

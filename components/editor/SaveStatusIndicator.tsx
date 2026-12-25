@@ -11,12 +11,12 @@ interface SaveStatusIndicatorProps {
 
 export function SaveStatusIndicator({ status, lastSaved }: SaveStatusIndicatorProps) {
   return (
-    <div role="status" aria-atomic="true" className="save-status flex items-center gap-2 text-xs sm:text-sm xl:text-lg">
+    <div role="status" aria-atomic="true" className="save-status flex items-center gap-2 text-xs page-sm:text-sm page-xl:text-lg">
       {status === 'idle' && <span className="text-muted-foreground">New draft</span>}
       {status === 'unsaved' && (
         <span className="text-muted-foreground flex items-center gap-1">
           <AlertCircle className="size-3" />
-          Unsaved<span className="hidden sm:inline"> changes</span>
+          Unsaved<span className="hidden page-sm:inline"> changes</span>
         </span>
       )}
       {status === 'saving' && (

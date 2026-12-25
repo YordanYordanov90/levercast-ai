@@ -44,10 +44,10 @@ export function PostCard({
     <li className="flex items-center gap-2 border-b hover:bg-muted/50">
       <Link
         href={`/edit-post?id=${post.id}`}
-        className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-5 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr]"
+        className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-5 page-lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr]"
       >
-        <div className="col-span-2 min-w-0 lg:col-auto">
-          <h2 className="truncate text-base font-semibold xl:text-xl">
+        <div className="col-span-2 min-w-0 page-lg:col-auto">
+          <h2 className="truncate text-base font-semibold page-xl:text-xl">
             <span className="sr-only">Edit post: </span>
             {post.title}
           </h2>
@@ -62,7 +62,7 @@ export function PostCard({
           ))}
           {!post.platforms.length && <span className="text-muted-foreground">—</span>}
         </div>
-        <div className="text-sm xl:text-base">
+        <div className="text-sm page-xl:text-base">
           <span className="flex items-center gap-2">
             <span className={`size-2.5 rounded-full ${postStatusStyle[post.status].dot}`} />
             {postStatusStyle[post.status].label}
@@ -71,7 +71,7 @@ export function PostCard({
         </div>
         <time
           dateTime={post.updatedAt}
-          className="col-span-2 text-sm text-muted-foreground lg:col-auto xl:text-base"
+          className="col-span-2 text-sm text-muted-foreground page-lg:col-auto page-xl:text-base"
         >
           {new Date(post.updatedAt).toLocaleDateString('en-US', {
             month: 'short',

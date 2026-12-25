@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { Sidebar } from '@/components/nav/Sidebar'
 import { AppTopbar } from '@/components/nav/AppTopbar'
@@ -25,9 +25,20 @@ export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname()
   const [navOpen, setNavOpen] = useState(false)
 
+  const desktopNav = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!navOpen || !desktopNav.current) return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setNavOpen(false)
+    })
+    observer.observe(desktopNav.current)
+    return () => observer.disconnect()
+  }, [navOpen])
+
   return (
-    <div className="flex min-h-dvh">
-      <div className="hidden md:block">
+    <div className="@container/page flex min-h-dvh">
+      <div ref={desktopNav} className="hidden page-md:block">
         <Sidebar />
       </div>
 

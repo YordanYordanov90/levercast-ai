@@ -78,7 +78,7 @@ export function PostsView({ initialPosts, initialMeta }: PostsViewProps) {
     <WorkspacePage
       title="Posts"
       actions={
-        <Button asChild size="lg" className="xl:h-14 xl:px-7 xl:text-xl">
+        <Button asChild size="lg" className="page-xl:h-14 page-xl:px-7 page-xl:text-xl">
           <Link href="/edit-post">
             <Plus aria-hidden="true" />
             New post
@@ -87,7 +87,7 @@ export function PostsView({ initialPosts, initialMeta }: PostsViewProps) {
       }
     >
       <div
-        className="flex flex-wrap gap-x-4 border-b sm:gap-x-8"
+        className="flex flex-wrap gap-x-4 border-b page-sm:gap-x-8"
         role="group"
         aria-label="Filter posts by status"
       >
@@ -98,7 +98,7 @@ export function PostsView({ initialPosts, initialMeta }: PostsViewProps) {
             disabled={loadingPage}
             onClick={() => void loadPage(0, status)}
             aria-pressed={statusFilter === status}
-            className="border-b-[3px] border-transparent py-3 text-sm font-medium text-muted-foreground hover:text-foreground aria-pressed:border-primary aria-pressed:text-foreground sm:text-base"
+            className="border-b-[3px] border-transparent py-3 text-sm font-medium text-muted-foreground hover:text-foreground aria-pressed:border-primary aria-pressed:text-foreground page-sm:text-base"
           >
             {{ all: 'All', draft: 'Drafts', published: 'Published', pending: 'Pending' }[status]}
           </button>
@@ -109,7 +109,7 @@ export function PostsView({ initialPosts, initialMeta }: PostsViewProps) {
           <>
             <div
               aria-hidden="true"
-              className="hidden grid-cols-[minmax(0,2fr)_1fr_1fr_1fr] gap-x-3 border-b py-4 pr-11 text-sm font-medium text-muted-foreground lg:grid"
+              className="hidden grid-cols-[minmax(0,2fr)_1fr_1fr_1fr] gap-x-3 border-b py-4 pr-11 text-sm font-medium text-muted-foreground page-lg:grid"
             >
               <span>Post</span>
               <span>Platforms</span>
