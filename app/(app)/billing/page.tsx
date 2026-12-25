@@ -90,7 +90,19 @@ export default async function BillingPage() {
               </div>
             </details>
           )}
-          <PricingTable appearance={{ elements: { root: 'w-full' } }} />
+          <PricingTable
+            appearance={{
+              elements: {
+                root: 'w-full',
+                pricingTableCardTitle: { textTransform: 'capitalize' },
+                pricingTableCard: {
+                  backgroundColor: 'var(--card)',
+                  border: '1px solid var(--border)',
+                  boxShadow: 'none',
+                },
+              },
+            }}
+          />
         </section>
       </div>
     </WorkspacePage>

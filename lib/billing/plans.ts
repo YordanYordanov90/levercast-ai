@@ -74,8 +74,8 @@ export const LANDING_PLANS = [
     price: "$19",
     period: "per month",
     description: "For entrepreneurs who post consistently and want to grow.",
-    cta: "Start Pro free for 14 days",
-    href: "/sign-up?plan=pro",
+    cta: "View Pro offer",
+    href: "/billing#subscription",
     highlight: true,
     features: [
       "Unlimited AI generations",

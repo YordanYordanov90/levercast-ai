@@ -71,6 +71,8 @@ export default function RootLayout({
               borderRadius: 'var(--radius)',
             },
             elements: {
+              profileSectionPrimaryButton: { color: 'var(--ember)' },
+              menuButtonEllipsis: { color: 'var(--muted-foreground)' },
               formFieldInput: {
                 borderColor: 'var(--input)',
                 minHeight: '2.5rem',

@@ -32,3 +32,10 @@ it.each(['free', 'pro'] as const)(
     }
   },
 )
+
+it('directs visitors to the live Pro offer without hardcoding trial eligibility or duration', async () => {
+  const { LANDING_PLANS } = await import('@/lib/billing/plans')
+  const pro = LANDING_PLANS.find(plan => plan.id === 'pro')
+  expect(pro?.href).toBe('/billing#subscription')
+  expect(pro?.cta).not.toMatch(/free|trial|days/i)
+})

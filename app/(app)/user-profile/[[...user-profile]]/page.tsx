@@ -12,8 +12,9 @@ export default function UserProfilePage() {
         routing="path"
         appearance={{
           elements: {
+            badge: { color: 'var(--foreground)', backgroundColor: 'var(--muted)' },
             rootBox: 'w-full max-w-5xl',
-            cardBox: 'w-full max-w-full border border-border shadow-none',
+            cardBox: { width: '100%', maxWidth: '100%', border: '1px solid var(--border)', boxShadow: 'none' },
           },
         }}
       />

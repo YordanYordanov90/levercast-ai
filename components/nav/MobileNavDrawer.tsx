@@ -33,7 +33,7 @@ export function MobileNavDrawer({ open, onOpenChange }: MobileNavDrawerProps) {
         <NavList collapsed={false} onNavigate={() => onOpenChange(false)} />
 
         <div className="mt-auto border-t border-sidebar-border pt-3">
-          <ProfileDropdown collapsed={false} />
+          <ProfileDropdown onNavigate={() => onOpenChange(false)} />
         </div>
       </div>
     </WorkspaceDialog>

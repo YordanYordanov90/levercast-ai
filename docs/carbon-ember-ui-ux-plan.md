@@ -105,7 +105,7 @@ Use [Linear](https://linear.app/) for compact navigation and aligned lists, [Not
 | [Posts](../components/posts) | Rename Recent Posts to Posts. Replace striped cards with linked rows, stable overflow menus and compact status labels. Stack metadata on mobile. | Filters apply before pagination. Menu clicks never open a post. Deletion explains that social posts remain online. |
 | [Templates](../components/templates) | Keep cards. Show name, category, built-in or personal ownership, a readable prose excerpt and Use template. Example structure for Personal story — situation, turning point, lesson. | Preserve AI suggestions, explicit save, pagination and read-only shared templates. Never truncate stored prompts. Carry selection into the editor without overwriting unsaved work. |
 | [Settings](../app/(app)/settings/page.tsx) | Group connected accounts, appearance and personal information into divided rows. Align connection state and actions. | Connect, disconnect, errors and theme selection remain accessible at small widths. |
-| [Account](../app/(app)/user-profile/page.tsx) | Match page heading, gutters and theme around Clerk controls. | Profile and sign-in flows retain their existing behavior. |
+| [Account](../app/(app)/user-profile/%5B%5B...user-profile%5D%5D/page.tsx) | Match page heading, gutters and theme around Clerk controls. | Profile and sign-in flows retain their existing behavior. |
 | [Billing](../app/(app)/billing/page.tsx) | Prioritize current plan, actual AI use, reset information and subscription management. Make upgrades secondary. | Match canonical plan rules, shared post/template allowance, UTC period and trial status. Confirm offer details against Clerk before publication. |
 
 Keep search, automatic system theme selection and a new logo outside the initial implementation. Media publishing, scheduling and additional networks remain outside this visual scope.
@@ -140,3 +140,8 @@ The Posts list uses the same delivery evidence on initial load and filtered page
 - [x] Checked the eight main screens in both themes at the eleven P1 widths. Checked all ten routes including the sign-in and sign-up wrappers in isolated Chromium at native 200% (1536px window) and 400% (1280px window), then 200% CSS zoom at 640, 768, 1024 and 1536px. No horizontal page overflow. Clerk content was simulated.
 - [x] At 400% native and 200% CSS zoom, verified the drawer theme toggle, closing the drawer on return to desktop, keyboard access to Create and visible publish review controls. The review text scrolls independently. Collapsed sidebar users can now change themes directly.
 - [x] Added a [drawer resize regression test](../tests/app-shell.test.tsx). All 64 tests, TypeScript and the production build passed. Lint reported the same five existing warnings. Live Clerk and social integration checks remain open.
+
+### Live Clerk development preview
+
+- Verified Clerk sign-in and sign-up at 320, 375 and 1440px in both themes. Verified profile, pricing, settings and connection error messages with a disposable user. The development widget offered a seven-day trial while the landing page advertised fourteen. The CTA now points to Clerk's offer without promising a fixed duration.
+- LinkedIn and X refused to start when the preview rate check failed. Both now show recovery messages and keep authorization blocked. Recheck after the preview rate-limit service is restored. No account grants, publishing or checkout were attempted.
