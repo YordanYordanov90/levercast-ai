@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 
 const MESSAGES: Record<string, string> = {
+  oauth_unavailable: 'Account connections are temporarily unavailable. Please try again later.',
   oauth_rate_limit:
     'Too many connection attempts. Please wait a few minutes before trying again.',
 }

@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import type { IntegrationUiStatus } from '@/types/integrations'
 
 const ERROR_MESSAGES: Record<string, string> = {
+  twitter_unavailable: 'Could not start the X connection. Please try again later.',
   twitter_config: 'X connection is unavailable. Try again later or contact support.',
   twitter_denied: 'Twitter / X authorization was canceled or denied.',
   twitter_state_mismatch: 'Session expired. Try connecting again.',

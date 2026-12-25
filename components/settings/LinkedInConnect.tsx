@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import type { IntegrationUiStatus } from '@/types/integrations'
 
 const ERROR_MESSAGES: Record<string, string> = {
+  linkedin_unavailable: 'Could not start the LinkedIn connection. Please try again later.',
   linkedin_config: 'LinkedIn connection is unavailable. Try again later or contact support.',
   linkedin_denied: 'LinkedIn authorization was canceled or denied.',
   linkedin_state_mismatch: 'Session expired. Try connecting again.',
