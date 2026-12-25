@@ -1,6 +1,6 @@
 'use client'
 
-import { UserButton } from '@clerk/nextjs'
+import { UserButton, useUser } from '@clerk/nextjs'
 import { CreditCard } from 'lucide-react'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
@@ -9,16 +9,13 @@ interface ProfileDropdownProps {
 }
 
 export function ProfileDropdown({ collapsed = false }: ProfileDropdownProps) {
+  const { user } = useUser()
   if (collapsed) {
     return (
       <div className="flex justify-center">
         <UserButton>
           <UserButton.MenuItems>
-            <UserButton.Link
-              label="Billing"
-              href="/billing"
-              labelIcon={<CreditCard className="w-4 h-4" />}
-            />
+            <UserButton.Link label="Billing" href="/billing" labelIcon={<CreditCard className="w-4 h-4" />} />
           </UserButton.MenuItems>
         </UserButton>
       </div>
@@ -29,13 +26,12 @@ export function ProfileDropdown({ collapsed = false }: ProfileDropdownProps) {
     <div className="flex items-center justify-between gap-2 px-3 py-2">
       <UserButton>
         <UserButton.MenuItems>
-          <UserButton.Link
-            label="Billing"
-            href="/billing"
-            labelIcon={<CreditCard className="w-4 h-4" />}
-          />
+          <UserButton.Link label="Billing" href="/billing" labelIcon={<CreditCard className="w-4 h-4" />} />
         </UserButton.MenuItems>
       </UserButton>
+      <span className="min-w-0 flex-1 truncate text-base font-medium">
+        {user?.fullName ?? user?.username}
+      </span>
       <ThemeToggle />
     </div>
   )

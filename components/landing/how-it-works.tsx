@@ -1,97 +1,30 @@
-import { ScrollReveal } from "./scroll-reveal"
-
 const steps = [
-  {
-    number: "01",
-    title: "Dump your idea",
-    description:
-      "Open the editor and type your raw thought — no structure needed. An optional reference image stays with your draft.",
-  },
-  {
-    number: "02",
-    title: "Choose a template",
-    description:
-      "Pick from AI templates tuned for storytelling, product updates, tips, or announcements.",
-  },
-  {
-    number: "03",
-    title: "Review & edit",
-    description:
-      "Generate a version for each selected platform. Edit each one in your own voice.",
-  },
-  {
-    number: "04",
-    title: "Review and publish",
-    description:
-      "Check the text and selected accounts, then confirm publication to LinkedIn, X or both.",
-  },
+  ['Write once', 'Start with rough notes or choose a saved template to guide your draft.'],
+  [
+    'Edit independently',
+    'Expand the story for LinkedIn and keep the point short for X. Each version stays editable.',
+  ],
+  [
+    'Publish deliberately',
+    'Review the text and connected accounts before you confirm. Reference images stay with the draft.',
+  ],
 ]
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="relative py-28 px-6 border-t border-border overflow-hidden">
-      {/* Background glow */}
-      <div
-        className="absolute top-0 right-0 w-[400px] h-[400px] rounded-full pointer-events-none blur-[100px] opacity-30"
-        style={{
-          background: "radial-gradient(circle, oklch(0.72 0.19 45 / 0.1) 0%, transparent 70%)",
-        }}
-      />
-      
-      <div className="relative max-w-6xl mx-auto">
-        <ScrollReveal>
-          <div className="text-center mb-16">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-3">
-              How it works
-            </p>
-            <h2 className="text-3xl md:text-5xl font-bold font-display text-foreground text-balance">
-              From idea to published{" "}
-              <span className="gradient-text">in 4 steps</span>
-            </h2>
+    <section
+      id="how-it-works"
+      className="mx-auto grid scroll-mt-20 max-w-6xl gap-8 px-6 py-20 md:grid-cols-[1fr_2fr] md:py-32"
+    >
+      <h2 className="text-4xl font-semibold">How it works</h2>
+      <dl className="divide-y">
+        {steps.map(([title, detail]) => (
+          <div key={title} className="py-6 first:pt-0">
+            <dt className="text-xl font-semibold">{title}</dt>
+            <dd className="mt-2 text-muted-foreground">{detail}</dd>
           </div>
-        </ScrollReveal>
-
-        {/* Steps */}
-        <div className="relative">
-          {/* Connector line - desktop */}
-          <div className="hidden lg:block absolute top-8 left-[calc(12.5%+1rem)] right-[calc(12.5%+1rem)] h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {steps.map((step, idx) => (
-              <ScrollReveal key={step.number} delay={idx * 100}>
-                <div className="relative flex flex-col items-start lg:items-center text-left lg:text-center">
-                  {/* Number badge */}
-                  <div
-                    className={`w-16 h-16 rounded-full border-2 flex items-center justify-center mb-5 relative z-10 bg-background backdrop-blur-sm ${
-                      idx === 0
-                        ? "border-primary shadow-[0_0_20px_-5px_oklch(0.72_0.19_45_/_0.3)]"
-                        : idx === steps.length - 1
-                        ? "border-accent-gold shadow-[0_0_20px_-5px_oklch(0.82_0.16_80_/_0.3)]"
-                        : "border-border"
-                    }`}
-                  >
-                    <span
-                      className={`font-bold text-lg ${
-                        idx === 0
-                          ? "text-primary"
-                          : idx === steps.length - 1
-                          ? "text-accent-gold"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      {step.number}
-                    </span>
-                  </div>
-                  <h3 className="font-semibold text-foreground mb-2">{step.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {step.description}
-                  </p>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </div>
+        ))}
+      </dl>
     </section>
   )
 }

@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+import { PlatformIcon } from '@/components/platform/PlatformIcon'
 import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -22,7 +24,7 @@ import {
 import type { Post } from '@/types/post'
 import type { Template } from '@/types/template'
 import { EditorSkeleton } from '@/components/loaders/EditorSkeleton'
-import { Loader2, Sparkles, Save, Send } from 'lucide-react'
+import { Loader2, ArrowLeft, ArrowRight, Save } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface ImageFile {
@@ -47,8 +49,7 @@ function buildPayload(args: {
   twitter: string
   serverImageUrl: string | null
 }) {
-  const rawContent =
-    args.content.trim() || args.title.trim() || 'Untitled draft'
+  const rawContent = args.content.trim() || args.title.trim() || 'Untitled draft'
 
   const formatted: { linkedin?: string; twitter?: string } = {}
   if (args.linkedin.trim()) formatted.linkedin = args.linkedin
@@ -63,12 +64,10 @@ function buildPayload(args: {
 }
 
 function platformLabel(platform: PlatformId) {
-  return platform === 'linkedin' ? 'LinkedIn' : 'Twitter / X'
+  return platform === 'linkedin' ? 'LinkedIn' : 'X'
 }
 
-function deliveryOutcomeLabel(
-  outcome: NonNullable<Post['publication']>['destinations'][number]['outcome'],
-) {
+function deliveryOutcomeLabel(outcome: NonNullable<Post['publication']>['destinations'][number]['outcome']) {
   switch (outcome) {
     case 'confirmed':
       return 'Confirmed'
@@ -91,10 +90,7 @@ function textLimit(platform: PlatformId) {
 
 function sameDraft(a: SavedBaseline, b: SavedBaseline) {
   return (
-    a.title === b.title &&
-    a.content === b.content &&
-    a.linkedin === b.linkedin &&
-    a.twitter === b.twitter
+    a.title === b.title && a.content === b.content && a.linkedin === b.linkedin && a.twitter === b.twitter
   )
 }
 
@@ -103,10 +99,6 @@ function selectedAccounts(platforms: { linkedin: boolean; twitter: boolean }): P
   if (platforms.linkedin) accounts.push('linkedin')
   if (platforms.twitter) accounts.push('twitter')
   return accounts
-}
-
-function sameAccounts(a: PlatformId[], b: PlatformId[]) {
-  return a.length === b.length && a.every((id, index) => id === b[index])
 }
 
 function resolvedDestinationText(fields: SavedBaseline, platform: PlatformId) {
@@ -140,6 +132,10 @@ export function EditPostClient({
 
   const [actionInFlight, setActionInFlight] = useState<null | 'save'>(null)
 
+  const [showOriginal, setShowOriginal] = useState(true)
+  const [version, setVersion] = useState<PlatformId>(
+    linkedinConnected || !twitterConnected ? 'linkedin' : 'twitter',
+  )
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -235,6 +231,7 @@ export function EditPostClient({
     epochRef.current += 1
     revisionRef.current = 0
     setLoadError(null)
+    setShowOriginal(true)
     setLoading(true)
     setCurrentPostId(postIdParam)
     postIdRef.current = postIdParam
@@ -262,21 +259,15 @@ export function EditPostClient({
           if (cancelled) return
           setTitle(data.title)
           setContent(data.content)
-          setLinkedinContent(
-            data.platforms.find((p) => p.name === 'linkedin')?.content ?? '',
-          )
-          setTwitterContent(
-            data.platforms.find((p) => p.name === 'twitter')?.content ?? '',
-          )
+          setLinkedinContent(data.platforms.find((p) => p.name === 'linkedin')?.content ?? '')
+          setTwitterContent(data.platforms.find((p) => p.name === 'twitter')?.content ?? '')
           setServerImageUrl(data.imageUrl ?? null)
           setSavedBaseline({
             imageUrl: data.imageUrl,
             title: data.title,
             content: data.content,
-            linkedin:
-              data.platforms.find((p) => p.name === 'linkedin')?.content ?? '',
-            twitter:
-              data.platforms.find((p) => p.name === 'twitter')?.content ?? '',
+            linkedin: data.platforms.find((p) => p.name === 'linkedin')?.content ?? '',
+            twitter: data.platforms.find((p) => p.name === 'twitter')?.content ?? '',
           })
           setSaveStatus('saved')
           setLastSaved(new Date())
@@ -287,9 +278,7 @@ export function EditPostClient({
             }
           }
         } else if (templateIdParam) {
-          const data = await fetchJson<{ content: string }>(
-            `/api/templates/${templateIdParam}`,
-          )
+          const data = await fetchJson<{ content: string }>(`/api/templates/${templateIdParam}`)
           if (cancelled) return
           setTitle('')
           setContent(data.content)
@@ -324,9 +313,7 @@ export function EditPostClient({
     let cancelled = false
     void (async () => {
       try {
-        const page = await fetchJsonWithMeta<Template[]>(
-          '/api/templates?limit=100&offset=0',
-        )
+        const page = await fetchJsonWithMeta<Template[]>('/api/templates?limit=100&offset=0')
         if (cancelled) return
         setFormattingTemplates(page.data)
         setTemplateMeta(page.meta ?? null)
@@ -434,7 +421,8 @@ export function EditPostClient({
           router.replace(`/edit-post?id=${result.id}`, { scroll: false })
         }
 
-        const imageUnchanged = serverImageRef.current === originalImageUrl &&
+        const imageUnchanged =
+          serverImageRef.current === originalImageUrl &&
           (imagesRef.current[0]?.id ?? null) === (imageSnapshot?.id ?? null)
         if (imageUnchanged) {
           for (const img of imagesRef.current) URL.revokeObjectURL(img.url)
@@ -499,9 +487,7 @@ export function EditPostClient({
       const imageId = imagesRef.current[0]?.id ?? null
       saved = await enqueueSave(true)
       if (!saved) return null
-      const stable =
-        revisionRef.current === revision &&
-        (imagesRef.current[0]?.id ?? null) === imageId
+      const stable = revisionRef.current === revision && (imagesRef.current[0]?.id ?? null) === imageId
       if (stable) return saved
     }
     return null
@@ -523,7 +509,7 @@ export function EditPostClient({
         .filter((destination) => destination.outcome === 'failed')
         .map((destination) => destination.platform)
       if (failedPlatforms.length === 0) {
-        toast.error('Nothing failed for this attempt. Use Publish for a new confirmation.')
+        toast.error('Nothing failed for this attempt. Use Review & publish for a new confirmation.')
         return
       }
       publishTo = failedPlatforms
@@ -599,8 +585,7 @@ export function EditPostClient({
       if (revisionRef.current !== revision) return false
       if (!sameDraft(reviewedFields, fieldsRef.current)) return false
       return preview.destinations.every(
-        (destination) =>
-          resolvedDestinationText(fieldsRef.current, destination.id) === destination.text,
+        (destination) => resolvedDestinationText(fieldsRef.current, destination.id) === destination.text,
       )
     }
 
@@ -672,9 +657,7 @@ export function EditPostClient({
           publicationRequestIdRef.current = postData.publication.publicationRequestId
         }
       } else if (responseRequestId && parsed.publishResults) {
-        setPublication(
-          publicationFromResults(responseRequestId, parsed.publishResults, false),
-        )
+        setPublication(publicationFromResults(responseRequestId, parsed.publishResults, false))
         publicationRequestIdRef.current = responseRequestId
       }
       const failed = accounts.filter((platform) => results[platform]?.ok !== true)
@@ -740,8 +723,19 @@ export function EditPostClient({
     }, 2000)
 
     return () => clearTimeout(debounceTimer)
-  }, [loading, loadError, isDirty, saveStatus, enqueueSave, title, content, linkedinContent, twitterContent, images, serverImageUrl])
-
+  }, [
+    loading,
+    loadError,
+    isDirty,
+    saveStatus,
+    enqueueSave,
+    title,
+    content,
+    linkedinContent,
+    twitterContent,
+    images,
+    serverImageUrl,
+  ])
 
   const handleImageChange = (newImages: ImageFile[]) => {
     imagesRef.current = newImages
@@ -761,19 +755,13 @@ export function EditPostClient({
       return
     }
 
-    const platforms: ('linkedin' | 'twitter')[] = []
-    if (selectedPlatforms.linkedin) platforms.push('linkedin')
-    if (selectedPlatforms.twitter) platforms.push('twitter')
+    const platforms = selectedAccounts(selectedPlatforms)
     if (platforms.length === 0) {
-      toast.error(
-        'Turn on at least one platform under Platforms (connect the account if the switch is disabled).',
-      )
+      toast.error('Select a destination under Publish to. Connect accounts in Settings.')
       return
     }
 
-    const picked = formattingTemplates.find(
-      (t) => t.id === selectedFormattingTemplateId,
-    )
+    const picked = formattingTemplates.find((t) => t.id === selectedFormattingTemplateId)
     let templatePrompt: string | undefined
     if (picked?.content) {
       const promptCheck = templatePromptForGeneration(picked.content)
@@ -792,18 +780,15 @@ export function EditPostClient({
     const revision = revisionRef.current
     setAiGenerating(true)
     try {
-      const data = await fetchJson<{ linkedin?: string; twitter?: string }>(
-        '/api/ai/generate-post',
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            rawContent,
-            title: title.trim() || undefined,
-            platforms,
-            ...(templatePrompt ? { templatePrompt } : {}),
-          }),
-        },
-      )
+      const data = await fetchJson<{ linkedin?: string; twitter?: string }>('/api/ai/generate-post', {
+        method: 'POST',
+        body: JSON.stringify({
+          rawContent,
+          title: title.trim() || undefined,
+          platforms,
+          ...(templatePrompt ? { templatePrompt } : {}),
+        }),
+      })
       if (epochRef.current !== epoch || revisionRef.current !== revision) return
       if (data.linkedin !== undefined) {
         fieldsRef.current = { ...fieldsRef.current, linkedin: data.linkedin }
@@ -815,6 +800,8 @@ export function EditPostClient({
         noteEdit()
         setTwitterContent(data.twitter)
       }
+      setVersion(data.linkedin !== undefined ? 'linkedin' : 'twitter')
+      setShowOriginal(false)
       toast.success('Generated platform posts')
     } catch (e) {
       if (e instanceof ApiError && e.status === 403) {
@@ -919,98 +906,135 @@ export function EditPostClient({
   }
 
   const heading = currentPostId || postIdParam ? 'Edit Post' : 'New Post'
-
+  const versionButtons = (mobile: boolean) =>
+    (['linkedin', 'twitter'] as const).map((platform) => (
+      <button
+        type="button"
+        key={platform}
+        aria-pressed={version === platform && (!mobile || !showOriginal)}
+        onClick={() => {
+          setShowOriginal(false)
+          setVersion(platform)
+        }}
+        className="flex items-center gap-2 border-b-[3px] border-transparent px-2 py-3 font-medium aria-pressed:border-primary xl:text-xl"
+      >
+        <PlatformIcon platform={platform} className="size-5" />
+        {platform === 'linkedin' ? 'LinkedIn' : 'X'}
+      </button>
+    ))
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-semibold">{heading}</h1>
-          <p className="text-muted-foreground">Create and publish your content</p>
+    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col md:min-h-dvh">
+      <header className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-3 md:top-0 lg:px-8 dark:bg-background">
+        <div className="flex min-w-0 flex-1 items-center gap-3 text-base xl:text-xl">
+          <Link href="/posts" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="size-5" />
+            Posts
+          </Link>
+          <span aria-hidden="true" className="text-muted-foreground">
+            /
+          </span>
+          <h1 className="truncate font-semibold">{title.trim() || heading}</h1>
         </div>
-        <SaveStatusIndicator status={indicatorStatus} lastSaved={lastSaved} />
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+          <SaveStatusIndicator status={indicatorStatus} lastSaved={lastSaved} />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Save Draft"
+            title="Save Draft"
+            onClick={handleSaveDraft}
+            disabled={saveStatus === 'saving'}
+          >
+            {saveStatus === 'saving' && actionInFlight === 'save' ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              <Save />
+            )}
+          </Button>
+          <Button
+            type="button"
+            onClick={handlePublish}
+            className="gap-1 px-2 sm:px-5 xl:h-12 xl:text-xl"
+            disabled={publishing || saveStatus === 'saving'}
+          >
+            {publishing ? 'Publishing…' : 'Review & publish'} <ArrowRight aria-hidden="true" />
+          </Button>
+        </div>
+      </header>
+      {saveError && (
+        <p className="p-3 text-sm text-destructive" role="alert">
+          {saveError}{' '}
+          <button type="button" className="underline" onClick={handleSaveDraft}>
+            Retry save
+          </button>
+        </p>
+      )}
+      <div role="group" aria-label="Editor views" className="flex justify-around border-b text-sm lg:hidden">
+        <button
+          type="button"
+          aria-pressed={showOriginal}
+          onClick={() => setShowOriginal(true)}
+          className="border-b-[3px] border-transparent px-2 font-medium aria-pressed:border-primary"
+        >
+          Original
+        </button>
+        {versionButtons(true)}
       </div>
-
-      <section className="mb-8">
-        <div className="grid gap-6 xl:grid-cols-3">
-          <div className="xl:col-span-2 space-y-6">
-            <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
-              <div>
-            <label htmlFor="title" className="block text-sm font-medium mb-2">
-              Title
-            </label>
-            <input
-              id="title"
-              type="text"
-              value={title}
-              onChange={(e) => {
-                fieldsRef.current = { ...fieldsRef.current, title: e.target.value }
-                noteEdit()
-                setTitle(e.target.value)
-              }}
-              placeholder="Enter a title for your post..."
-              className="w-full rounded-md border border-input bg-surface-raised px-3 py-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
-          </div>
-
-              <div className="mt-4">
-            <label htmlFor="content" className="block text-sm font-medium mb-2">
-              Content
-            </label>
-            <textarea
-              id="content"
-              value={content}
-              onChange={(e) => {
-                fieldsRef.current = { ...fieldsRef.current, content: e.target.value }
-                noteEdit()
-                setContent(e.target.value)
-              }}
-              placeholder="Write your post content here..."
-              className="w-full min-h-36 rounded-md border border-input bg-surface-raised px-3 py-2 text-base resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-describedby="content-hint"
-            />
-            <p id="content-hint" className="text-xs text-muted-foreground mt-1">
-              This content will be used as the base for your platform-specific posts.
-            </p>
-          </div>
-
-              <div className="mt-4">
-                <h3 className="text-sm font-medium">Reference image</h3>
-                <p id="reference-image-notice" className="my-2 text-sm text-muted-foreground">
-                  Saved with your draft. Anyone with the image link can view it.
-                  LinkedIn and X receive text only.
-                </p>
-                {serverImageUrl && !images.length && (
-                  <div className="mb-3 flex items-center gap-3">
-                    <Image src={serverImageUrl} alt="Saved reference" width={80} height={80}
-                      unoptimized className="size-20 rounded-md object-cover" />
-                    <Button type="button" variant="outline" onClick={() => {
-                      serverImageRef.current = null
-                      setServerImageUrl(null)
-                      noteEdit()
-                    }}>
-                      Remove reference image
-                    </Button>
-                  </div>
-                )}
-                <ImageUpload images={images} onChange={handleImageChange} maxImages={1} />
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
-              <label
-                htmlFor="formatting-template"
-                className="block text-sm font-medium mb-2"
-              >
-                Template for AI (optional)
+      <div className="grid flex-1 grid-rows-[1fr_auto] lg:grid-cols-2">
+        <section
+          aria-label="Original idea"
+          className={`${showOriginal ? 'flex' : 'hidden'} min-w-0 flex-col p-4 lg:row-span-2 lg:flex lg:border-r lg:p-7 xl:pt-12`}
+        >
+          <h2 className="hidden self-start rounded-md bg-muted px-3 py-1 font-medium lg:block">
+            Original idea
+          </h2>
+          <label className="sr-only" htmlFor="title">
+            Title
+          </label>
+          <input
+            id="title"
+            type="text"
+            value={title}
+            onChange={(e) => {
+              fieldsRef.current = { ...fieldsRef.current, title: e.target.value }
+              noteEdit()
+              setTitle(e.target.value)
+            }}
+            placeholder="Untitled post"
+            className="mt-7 w-full min-w-0 rounded bg-transparent text-[clamp(1.25rem,6.6vw,1.875rem)] font-bold tracking-tight text-ellipsis lg:text-[clamp(1.625rem,2.6vw,2rem)] xl:text-[clamp(2rem,2.85vw,2.75rem)] xl:leading-tight"
+          />
+          <label className="sr-only" htmlFor="content">
+            Content
+          </label>
+          <textarea
+            id="content"
+            value={content}
+            onChange={(e) => {
+              fieldsRef.current = { ...fieldsRef.current, content: e.target.value }
+              noteEdit()
+              setContent(e.target.value)
+            }}
+            placeholder="Write your post content here..."
+            className="mt-5 min-h-40 w-full flex-1 resize-none rounded bg-transparent text-lg leading-relaxed xl:text-2xl"
+            aria-describedby="content-hint"
+          />
+          <p id="content-hint" className="sr-only">
+            A blank platform version uses this original text.
+          </p>
+          <div className="mt-6 grid items-start gap-5 border-t pt-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <div>
+              <label htmlFor="formatting-template" className="block text-sm font-medium mb-2">
+                Template
               </label>
               <select
                 id="formatting-template"
                 value={selectedFormattingTemplateId}
                 onChange={(e) => setSelectedFormattingTemplateId(e.target.value)}
-                className="w-full max-w-md rounded-md border border-input bg-surface-raised px-3 py-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full max-w-md rounded-md border border-input bg-transparent px-3 py-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="Template for AI formatting"
               >
-                <option value="">Default formatting</option>
+                <option value="">Default</option>
                 {selectedFormattingTemplateId &&
                   !formattingTemplates.some((t) => t.id === selectedFormattingTemplateId) && (
                     <option value={selectedFormattingTemplateId}>Selected template</option>
@@ -1032,10 +1056,6 @@ export function EditPostClient({
                   Load more templates
                 </Button>
               )}
-              <p className="text-xs text-muted-foreground mt-1">
-                Leave as default or pick a saved template to steer tone and structure. Generation
-                runs only for platforms you have turned on under Platforms.
-              </p>
               {selectedTemplatePromptCheck &&
                 !selectedTemplatePromptCheck.ok &&
                 selectedTemplatePromptCheck.reason === 'oversized' && (
@@ -1044,9 +1064,8 @@ export function EditPostClient({
                     role="status"
                   >
                     <p>
-                      This template is{' '}
-                      {selectedTemplatePromptCheck.length.toLocaleString()} characters. AI accepts
-                      up to {NEW_PROMPT_MAX.toLocaleString()} for generation.
+                      This template is {selectedTemplatePromptCheck.length.toLocaleString()} characters. AI
+                      accepts up to {NEW_PROMPT_MAX.toLocaleString()} for generation.
                     </p>
                     <Button
                       type="button"
@@ -1059,160 +1078,152 @@ export function EditPostClient({
                     </Button>
                   </div>
                 )}
-              <div className="mt-4">
-                <Button
-                  variant="contrast"
-                  onClick={() => void handleGenerate()}
-                  disabled={aiGenerating}
-                  className="w-full sm:w-auto"
-                >
-                  <Sparkles className="size-4 mr-2" />
-                  {aiGenerating ? 'Generating…' : 'Generate with AI'}
-                </Button>
-              </div>
             </div>
-          </div>
-          <div className="xl:col-span-1 space-y-6">
-            <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
-              <h2 className="text-lg font-semibold mb-3">Platforms</h2>
-              <div className="grid gap-3">
-                <PlatformToggle
-                  id="linkedin"
-                  label="LinkedIn"
-                  selected={selectedPlatforms.linkedin}
-                  onChange={(selected) => handlePlatformToggle('linkedin', selected)}
-                  connected={linkedinConnected}
-                  username={linkedinDisplayName}
-                  usernamePrefix=""
-                />
-                <PlatformToggle
-                  id="twitter"
-                  label="Twitter/X"
-                  selected={selectedPlatforms.twitter}
-                  onChange={(selected) => handlePlatformToggle('twitter', selected)}
-                  connected={twitterConnected}
-                  username={twitterDisplayName}
-                />
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
-              <h2 className="text-lg font-semibold mb-3">Actions</h2>
-              <div className="flex flex-col gap-3">
-                {saveStatus === 'error' && (
+            <div>
+              {serverImageUrl && !images.length && (
+                <div className="mb-3 flex items-center gap-3">
+                  <Image
+                    src={serverImageUrl}
+                    alt="Saved reference"
+                    width={80}
+                    height={80}
+                    unoptimized
+                    className="size-20 rounded-md object-cover"
+                  />
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={handleSaveDraft}
-                    className="w-full"
+                    onClick={() => {
+                      serverImageRef.current = null
+                      setServerImageUrl(null)
+                      noteEdit()
+                    }}
                   >
-                    Retry save
+                    Remove reference image
                   </Button>
-                )}
-                {saveError && (
-                  <p className="text-xs text-destructive" role="alert">{saveError}</p>
-                )}
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleSaveDraft}
-                  className="w-full"
-                  disabled={saveStatus === 'saving'}
-                >
-                  {saveStatus === 'saving' && actionInFlight === 'save' ? (
-                    <Loader2 className="size-4 mr-2 animate-spin" />
-                  ) : (
-                    <Save className="size-4 mr-2" />
-                  )}
-                  {saveStatus === 'saving' && actionInFlight === 'save' ? 'Saving…' : 'Save Draft'}
-                </Button>
-                <Button
-                  type="button"
-                  onClick={handlePublish}
-                  className="w-full"
-                  disabled={publishing || saveStatus === 'saving'}
-                >
-                  {publishing ? (
-                    <Loader2 className="size-4 mr-2 animate-spin" />
-                  ) : (
-                    <Send className="size-4 mr-2" />
-                  )}
-                  {publishing ? 'Publishing…' : 'Publish'}
-                </Button>
-                {showRetryFailed && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleRetryFailed}
-                    className="w-full"
-                    disabled={publishing || saveStatus === 'saving'}
-                  >
-                    Retry failed destinations
-                  </Button>
-                )}
-              </div>
+                </div>
+              )}
+              <ImageUpload images={images} onChange={handleImageChange} maxImages={1} />
             </div>
           </div>
-        </div>
-      </section>
-
-      {publication && publication.destinations.length > 0 && (
-        <section className="mb-8" aria-labelledby="delivery-status-title">
-          <h2 id="delivery-status-title" className="text-lg font-semibold mb-3">
-            Delivery status
-          </h2>
-          <ul className="space-y-2 rounded-lg border border-border bg-card p-4">
-            {publication.destinations.map((destination) => (
-              <li
-                key={destination.platform}
-                className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between"
-              >
-                <span className="font-medium">{platformLabel(destination.platform)}</span>
-                <span className="text-muted-foreground">
-                  {deliveryOutcomeLabel(destination.outcome)}
-                  {destination.errorMessage ? ` — ${destination.errorMessage}` : ''}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {publication.destinations.some((d) => d.outcome === 'uncertain') && (
-            <p className="mt-2 text-sm text-muted-foreground">
-              Uncertain delivery is never resent automatically. Check the network, then confirm a
-              new publication if you still need to post.
-            </p>
-          )}
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Button
+              variant="contrast"
+              className="xl:h-12 xl:text-lg"
+              onClick={() => void handleGenerate()}
+              disabled={aiGenerating}
+            >
+              {aiGenerating ? 'Generating…' : 'Generate versions'}
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              {selectedAccounts(selectedPlatforms).map(platformLabel).join(' + ') ||
+                'No destinations selected'}
+            </span>
+          </div>
         </section>
-      )}
-
-      <section className="mb-8">
-        <h2 className="text-lg font-semibold mb-4">Previews</h2>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <LinkedInPreview
-            content={linkedinContent || content}
-            onChange={(value) => {
-              fieldsRef.current = { ...fieldsRef.current, linkedin: value }
-              noteEdit()
-              setLinkedinContent(value)
-            }}
-            editable={selectedPlatforms.linkedin}
-            authorName={linkedinDisplayName ?? viewerDisplayName}
-            authorAvatarUrl={viewerAvatarUrl}
-          />
-          <TwitterPreview
-            content={twitterContent || content}
-            onChange={(value) => {
-              fieldsRef.current = { ...fieldsRef.current, twitter: value }
-              noteEdit()
-              setTwitterContent(value)
-            }}
-            editable={selectedPlatforms.twitter}
-            authorName={viewerDisplayName}
-            authorHandle={viewerHandle}
-            authorAvatarUrl={viewerAvatarUrl}
-          />
+        <section
+          aria-label="Platform versions"
+          className={`${showOriginal ? 'hidden' : 'flex'} min-w-0 flex-col p-4 lg:flex lg:p-7 xl:pt-12`}
+        >
+          <h2 className="hidden text-3xl font-semibold lg:block">Platform versions</h2>
+          <div role="group" aria-label="Preview platform" className="mt-5 mb-8 hidden gap-6 border-b lg:flex">
+            {versionButtons(false)}
+          </div>
+          <div hidden={version !== 'linkedin'}>
+            <LinkedInPreview
+              content={linkedinContent || content}
+              onChange={(value) => {
+                fieldsRef.current = { ...fieldsRef.current, linkedin: value }
+                noteEdit()
+                setLinkedinContent(value)
+              }}
+              authorName={linkedinDisplayName ?? viewerDisplayName}
+              authorAvatarUrl={viewerAvatarUrl}
+            />
+          </div>
+          <div hidden={version !== 'twitter'}>
+            <TwitterPreview
+              content={twitterContent || content}
+              onChange={(value) => {
+                fieldsRef.current = { ...fieldsRef.current, twitter: value }
+                noteEdit()
+                setTwitterContent(value)
+              }}
+              authorName={viewerDisplayName}
+              authorHandle={viewerHandle}
+              authorAvatarUrl={viewerAvatarUrl}
+            />
+          </div>
+        </section>
+        <div className="mx-4 min-w-0 lg:col-start-2 lg:mx-7">
+          {publication && publication.destinations.length > 0 && (
+            <section className="mb-8" aria-labelledby="delivery-status-title">
+              <h2 id="delivery-status-title" className="text-lg font-semibold mb-3">
+                Delivery status
+              </h2>
+              <ul className="space-y-2 rounded-lg border border-border bg-card p-4">
+                {publication.destinations.map((destination) => (
+                  <li
+                    key={destination.platform}
+                    className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <span className="font-medium">{platformLabel(destination.platform)}</span>
+                    <span className="text-muted-foreground">
+                      {deliveryOutcomeLabel(destination.outcome)}
+                      {destination.errorMessage ? ` — ${destination.errorMessage}` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {publication.destinations.some((d) => d.outcome === 'uncertain') && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Uncertain delivery is never resent automatically. Check the network, then confirm a new
+                  publication if you still need to post.
+                </p>
+              )}
+            </section>
+          )}
+          {showRetryFailed && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleRetryFailed}
+              className="w-full"
+              disabled={publishing || saveStatus === 'saving'}
+            >
+              Retry failed destinations
+            </Button>
+          )}
+          <fieldset className="flex min-w-0 flex-wrap items-center gap-x-6 border-t py-4 xl:text-lg">
+            <legend className="sr-only">Publish to</legend>
+            <span aria-hidden="true" className="font-medium">
+              Publish to
+            </span>
+            <PlatformToggle
+              id="linkedin"
+              label="LinkedIn"
+              selected={selectedPlatforms.linkedin}
+              onChange={(selected) => handlePlatformToggle('linkedin', selected)}
+              connected={linkedinConnected}
+              username={linkedinDisplayName}
+              usernamePrefix=""
+            />
+            <PlatformToggle
+              id="twitter"
+              label="X"
+              selected={selectedPlatforms.twitter}
+              onChange={(selected) => handlePlatformToggle('twitter', selected)}
+              connected={twitterConnected}
+              username={twitterDisplayName}
+            />
+            {(!linkedinConnected || !twitterConnected) && (
+              <Link href="/settings" className="text-sm text-ember underline">
+                Connect accounts
+              </Link>
+            )}
+          </fieldset>
         </div>
-      </section>
-
+      </div>
       {publishPreview && (
         <dialog
           ref={openReview}
@@ -1228,9 +1239,7 @@ export function EditPostClient({
               {publishPreview.destinations.map((destination) => (
                 <div key={destination.id}>
                   <p className="text-sm font-medium">{destination.label}</p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
-                    {destination.text}
-                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{destination.text}</p>
                 </div>
               ))}
               {publishPreview.imageOmitted && (

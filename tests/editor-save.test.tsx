@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { createElement } from "react";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -83,7 +83,7 @@ const failedLinkedIn = {
 };
 
 async function reviewAndConfirm(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: "Publish" }));
+  await user.click(screen.getByRole("button", { name: "Review & publish" }));
   await user.click(screen.getByRole("button", { name: "Publish now" }));
 }
 
@@ -108,6 +108,31 @@ describe("editor saves", () => {
       writable: true,
       value: vi.fn(),
     });
+  });
+
+  it("switches versions without changing destinations or losing platform edits", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      if (String(input).includes("/api/templates")) return templatesResponse();
+      throw new Error("Review should not send a post");
+    });
+    render(<EditPostClient {...props} twitterConnected />);
+    await user.type(await screen.findByLabelText("Title"), "Friday");
+    await user.type(screen.getByLabelText("Content"), "Idea");
+    const views = within(screen.getByRole("group", { name: "Editor views" }));
+    const destination = screen.getByRole("checkbox", { name: "X" }) as HTMLInputElement;
+    await user.click(destination);
+    await user.click(views.getByRole("button", { name: "X" }));
+    await user.type(screen.getByLabelText("Edit X content"), " for X");
+    await user.click(views.getByRole("button", { name: "LinkedIn" }));
+    await user.type(screen.getByLabelText("Edit LinkedIn content"), " for LinkedIn");
+    await user.click(views.getByRole("button", { name: "X" }));
+    expect((screen.getByLabelText("Edit X content") as HTMLTextAreaElement).value).toBe("Idea for X");
+    expect(destination.checked).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Review & publish" }));
+    const review = screen.getByRole("dialog");
+    expect(review.textContent).toContain("Idea for LinkedIn");
+    expect(review.textContent).not.toContain("Idea for X");
   });
 
   it("keeps newer typing when a delayed first save returns the older snapshot", async () => {
@@ -187,7 +212,7 @@ describe("editor saves", () => {
     render(<EditPostClient {...props} />);
     await user.type(await screen.findByLabelText("Title"), "Needs a save");
     await user.type(screen.getByLabelText("Content"), "Hello");
-    await user.click(screen.getByRole("button", { name: "Publish" }));
+    await user.click(screen.getByRole("button", { name: "Review & publish" }));
     expect(screen.getByRole("dialog", { name: "Review before publishing" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Publish now" }));
 
@@ -216,7 +241,7 @@ describe("editor saves", () => {
     render(<EditPostClient {...props} />);
     await user.type(await screen.findByLabelText("Title"), "Review me");
     await user.type(screen.getByLabelText("Content"), "Visible text");
-    await user.click(screen.getByRole("button", { name: "Publish" }));
+    await user.click(screen.getByRole("button", { name: "Review & publish" }));
     expect(screen.getByRole("dialog").hasAttribute("open")).toBe(true);
     expect(document.activeElement?.textContent).toBe("Review before publishing");
     expect(screen.getByRole("dialog").textContent).toContain("Visible text");
@@ -388,7 +413,7 @@ describe("editor saves", () => {
     render(<EditPostClient {...props} />);
     await user.type(await screen.findByLabelText("Title"), "Draft");
     await user.type(screen.getByLabelText("Content"), "Hello");
-    await user.click(screen.getByRole("button", { name: "Publish" }));
+    await user.click(screen.getByRole("button", { name: "Review & publish" }));
     const confirm = screen.getByRole("button", { name: "Publish now" });
     await act(async () => {
       confirm.click();
@@ -479,7 +504,7 @@ describe("editor saves", () => {
     });
     expect((screen.getByLabelText("Content") as HTMLTextAreaElement).value).toBe("Hello newer edits");
     expect(toast.success).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Publish" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Review & publish" })).toBeTruthy();
   });
 
   it("ignores a stale publish response after navigation to another post", async () => {
@@ -683,7 +708,7 @@ describe("editor saves", () => {
     await user.type(screen.getByLabelText("Content"), "Hello");
     await user.click(screen.getByRole("button", { name: "Save Draft" }));
     await user.type(screen.getByLabelText("Content"), " newer");
-    await user.click(screen.getByRole("button", { name: "Generate with AI" }));
+    await user.click(screen.getByRole("button", { name: "Generate versions" }));
     const file = new File(["img"], "photo.png", { type: "image/png" });
     await user.upload(screen.getByLabelText("Upload images"), file);
 
@@ -693,7 +718,7 @@ describe("editor saves", () => {
     });
     releaseAi(jsonResponse({ data: { linkedin: "STALE AI" } }));
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Generate with AI" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Generate versions" })).toBeTruthy();
     });
     expect((screen.getByLabelText("Edit LinkedIn content") as HTMLTextAreaElement).value).not.toBe("STALE AI");
     expect(fetchMock.mock.calls.filter(([input, init]) => {
@@ -823,7 +848,7 @@ describe("editor saves", () => {
     await user.type(screen.getByLabelText("Content"), "Body");
     const select = await screen.findByLabelText("Template for AI formatting");
     await user.selectOptions(select, hugeId);
-    await user.click(screen.getByRole("button", { name: "Generate with AI" }));
+    await user.click(screen.getByRole("button", { name: "Generate versions" }));
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/5,000 characters/));

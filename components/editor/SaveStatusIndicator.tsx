@@ -11,14 +11,12 @@ interface SaveStatusIndicatorProps {
 
 export function SaveStatusIndicator({ status, lastSaved }: SaveStatusIndicatorProps) {
   return (
-    <div className="flex items-center gap-2 text-xs">
-      {status === 'idle' && (
-        <span className="text-muted-foreground">Start typing to create your post</span>
-      )}
+    <div role="status" className="flex items-center gap-2 text-xs sm:text-sm xl:text-lg">
+      {status === 'idle' && <span className="text-muted-foreground">New draft</span>}
       {status === 'unsaved' && (
         <span className="text-muted-foreground flex items-center gap-1">
           <AlertCircle className="size-3" />
-          Unsaved changes
+          Unsaved<span className="hidden sm:inline"> changes</span>
         </span>
       )}
       {status === 'saving' && (
@@ -28,15 +26,18 @@ export function SaveStatusIndicator({ status, lastSaved }: SaveStatusIndicatorPr
         </span>
       )}
       {status === 'saved' && (
-        <span className="text-primary flex items-center gap-1">
+        <span
+          title={lastSaved?.toLocaleTimeString()}
+          className="text-muted-foreground flex items-center gap-1"
+        >
           <Check className="size-3" />
-          Saved{lastSaved && ` at ${lastSaved.toLocaleTimeString()}`}
+          Saved
         </span>
       )}
       {status === 'error' && (
         <span className="text-destructive flex items-center gap-1">
           <AlertCircle className="size-3" />
-          Failed to save
+          Save failed
         </span>
       )}
     </div>

@@ -1,6 +1,6 @@
 # Levercast · Carbon & Ember UI/UX plan
 
-**25 December 2026 · P0 implemented · Browser verification pending**
+**25 December 2026 · P1 implemented · Live integration checks pending**
 
 Help a creator pick up a draft, turn one idea into distinct LinkedIn and X posts, and verify exactly what will be sent. A first-time visitor should see that same workflow before signing up.
 
@@ -30,6 +30,16 @@ Ship each change in both themes. Verify the affected flow before starting the ne
 
 - [ ] Before release, confirm required policy destinations and check all remaining links in a browser. Verify keyboard focus restoration, long review scrolling, touch controls and image replacement in both themes. The editor tests simulate the dialog lifecycle in jsdom.
 
+## P1 verification record
+
+The landing page, dashboard and editor use the same light and dark tokens. The existing lightning mark remains. The dashboard has one prominent New post action. The editor keeps manual save, character counts and the image visibility notice in addition to the controls in the mockups.
+
+Chrome rendered the components with the production stylesheet, Geist, synthetic posts and mocked account and navigation services. Both themes fit without page-level horizontal overflow at 320, 375, 414, 640, 767, 768, 1023, 1024, 1280, 1440 and 1536 CSS pixels. Checked theme switching, X editing, review, Escape and focus return. The 1536 × 1024 desktop captures were compared visually with the six reference designs.
+
+The production build passed with placeholder configuration. TypeScript and 56 tests passed. Lint reported five existing unused declarations outside P1. [Dashboard tests](../tests/dashboard.test.tsx) cover isolated draft ordering. [Editor tests](../tests/editor-save.test.tsx) cover independent text and destination selection.
+
+- [ ] Verify real sign-in, Clerk appearance, account connections and authenticated navigation with disposable accounts. Check physical mobile keyboards, scroll retention and assistive technology before release. No live delivery was attempted.
+
 ## P1 · Shared design system
 
 Use [Linear](https://linear.app/) for compact navigation and aligned lists, [Notion](https://www.notion.com/) for the writing canvas and [Typefully](https://typefully.com/) for platform editing. The [visual guide](carbon-ember/mockups.md) shows how these ideas fit Levercast.
@@ -45,23 +55,23 @@ Use [Linear](https://linear.app/) for compact navigation and aligned lists, [Not
 | Primary / button text | `#FF6B35` / `#0A0A0A` | `#FF6B35` / `#0A0A0A` |
 | Small Ember text | `#AE3609` | `#FF6B35` |
 
-- [ ] Reuse semantic tokens and [UI primitives](../components/ui). Keep the existing 10px base radius. Use spacing and fine rules to group content. Reserve contained surfaces for previews, menus and genuinely separate items. Pair status colors with explicit labels.
-- [ ] Keep Geist for UI and writing, Geist Mono for technical values. Set page titles at 30px/600, section headings 18/600, card titles 16/600, body 15–16/400, editor 17–18/400, navigation and buttons 14/500, metadata 13/400 and small labels 12/500. Use tabular numerals for comparable counts. Evaluate Bricolage Grotesque or Instrument Sans only as an optional marketing type study.
-- [ ] Use 8px between icons and labels, 12px between controls, 16px between fields, 20–24px inside panels, 24px between related sections and 32–40px between independent sections. Start with 32px desktop and 16px mobile gutters.
-- [ ] Use Ember for the main action, outlined neutral buttons for secondary actions, quiet links for navigation and red for destructive actions. Keep Generate versions high contrast and neutral while Review & publish owns Ember.
-- [ ] Align [desktop and mobile navigation](../components/nav). Keep the account menu at the bottom, stable placement for Settings and Billing, and one consistent selected treatment across screens. Prefer the editor’s lower utility group and a neutral selected row in both themes. Keep one prominent New post on the dashboard and avoid showing a duplicate sidebar shortcut there.
+- [x] Reuse semantic tokens and [UI primitives](../components/ui). Keep the existing 10px base radius. Use spacing and fine rules to group content. Reserve contained surfaces for previews, menus and genuinely separate items. Pair status colors with explicit labels.
+- [x] Keep Geist for UI and writing, Geist Mono for technical values. Set page titles at 30px/600, section headings 18/600, card titles 16/600, body 15–16/400, editor 17–18/400, navigation and buttons 14/500, metadata 13/400 and small labels 12/500. Use tabular numerals for comparable counts. Evaluate Bricolage Grotesque or Instrument Sans only as an optional marketing type study.
+- [x] Use 8px between icons and labels, 12px between controls, 16px between fields, 20–24px inside panels, 24px between related sections and 32–40px between independent sections. Start with 32px desktop and 16px mobile gutters.
+- [x] Use Ember for the main action, outlined neutral buttons for secondary actions, quiet links for navigation and red for destructive actions. Keep Generate versions high contrast and neutral while Review & publish owns Ember.
+- [x] Align [desktop and mobile navigation](../components/nav). Keep the account menu at the bottom, stable placement for Settings and Billing, and one consistent selected treatment across screens. Prefer the editor’s lower utility group and a neutral selected row in both themes. Keep one prominent New post on the dashboard and avoid showing a duplicate sidebar shortcut there.
 - [ ] Verify Clerk-owned screens with configured credentials. Preserve the [theme provider](../components/theme/ThemeProvider.tsx), saved choice and dark fallback. Test first paint, reload, sign-in, sign-up and account screens, including Clerk-owned surfaces. System preference is an optional follow-up requiring a separate decision about first visit and saved choices.
 
 ## P1 · Editor
 
 [Light reference](carbon-ember/editor-light.png) · [Dark reference](carbon-ember/editor-dark.png) · [Editor implementation](../app/(app)/edit-post/EditPostClient.tsx)
 
-- [ ] Keep Back to Posts, title, save state and Review & publish in the header. Retain manual save, autosave, explicit Retry save and visible errors. Keep the title editable without a heavy form border.
-- [ ] Split the workspace into original idea and platform versions. Anchor template selection, reference image and Generate versions under the source. Keep template paging, long-prompt warnings and copying. Show selected networks before generation because they determine which versions are generated.
-- [ ] Use LinkedIn and X tabs with independent editable text, character counts from shared platform rules and a clear edit affordance. Switching tabs must preserve edits and never change destination selection. Keep Publish to checkboxes visible and explain disconnected accounts with a Settings link.
-- [ ] On narrow screens use Original, LinkedIn and X tabs with persistent save and review controls. Keep the active field visible above the software keyboard. Preserve content, selection and scroll context when changing tabs.
-- [ ] Review the exact resolved text and accounts, including original-text fallback for blank versions. Keep Publish now as a separate confirmation. Preserve the existing save queue, stale-response protection and confirmation lock. A changed draft requires fresh review. Failed saves block dispatch.
-- [ ] Show each destination’s outcome after publishing. Only retry definite failures under the existing attempt rules. Keep confirmed deliveries intact and tell authors to check uncertain outcomes before reposting. Preserve delivery history after edits and navigation.
+- [x] Keep Back to Posts, title, save state and Review & publish in the header. Retain manual save, autosave, explicit Retry save and visible errors. Keep the title editable without a heavy form border.
+- [x] Split the workspace into original idea and platform versions. Anchor template selection, reference image and Generate versions under the source. Keep template paging, long-prompt warnings and copying. Show selected networks before generation because they determine which versions are generated.
+- [x] Use LinkedIn and X tabs with independent editable text, character counts from shared platform rules and a clear edit affordance. Switching tabs must preserve edits and never change destination selection. Keep Publish to checkboxes visible and explain disconnected accounts with a Settings link.
+- [x] On narrow screens use Original, LinkedIn and X tabs with persistent save and review controls. Keep the active field visible above the software keyboard. Preserve content, selection and scroll context when changing tabs.
+- [x] Review the exact resolved text and accounts, including original-text fallback for blank versions. Keep Publish now as a separate confirmation. Preserve the existing save queue, stale-response protection and confirmation lock. A changed draft requires fresh review. Failed saves block dispatch.
+- [x] Show each destination’s outcome after publishing. Only retry definite failures under the existing attempt rules. Keep confirmed deliveries intact and tell authors to check uncertain outcomes before reposting. Preserve delivery history after edits and navigation.
 
 **Acceptance** — Edit the original during a delayed save, change one version, switch tabs, cancel review and reopen. All edits survive and nothing is sent. Simulate one failed destination and verify retry skips the successful one.
 
@@ -69,11 +79,11 @@ Use [Linear](https://linear.app/) for compact navigation and aligned lists, [Not
 
 [Light reference](carbon-ember/landing-light.png) · [Dark reference](carbon-ember/landing-dark.png) · [Landing composition](../app/page.tsx)
 
-- [ ] Simplify navigation to Product, Pricing, Sign in and Start writing. Preserve authenticated routing. Avoid a floating CTA competing with the visible primary action.
-- [ ] Set “One idea. Two distinct posts.” in solid, left-aligned type with an Ember period. Follow with “Turn rough notes into LinkedIn and X posts. Edit every word before you publish.” Place the branching wave opposite the headline. Use the existing wave treatment as a starting point and keep the artwork decorative.
-- [ ] Put the Friday customer call example directly below the hero. Show the rough note beside distinct LinkedIn and X versions. Replace the inert Publish All control with a clearly static example. An optional See an example link should scroll directly to it.
-- [ ] Replace the statistics strip, repeated icon tiles and redundant reveal sequences with a short product walkthrough — Write once, Edit independently, Publish deliberately. Show actual editing and review behavior. Use only verified customer evidence or clearly labeled examples.
-- [ ] Follow with pricing sourced from [plans](../lib/billing/plans.ts), a concise final action and a working footer. On mobile stack headline, action, smaller wave, original, LinkedIn and X in that order. Keep the example readable without horizontal scrolling.
+- [x] Simplify navigation to Product, Pricing, Sign in and Start writing. Preserve authenticated routing. Avoid a floating CTA competing with the visible primary action.
+- [x] Set “One idea. Two distinct posts.” in solid, left-aligned type with an Ember period. Follow with “Turn rough notes into LinkedIn and X posts. Edit every word before you publish.” Place the branching wave opposite the headline. Use the existing wave treatment as a starting point and keep the artwork decorative.
+- [x] Put the Friday customer call example directly below the hero. Show the rough note beside distinct LinkedIn and X versions. Replace the inert Publish All control with a clearly static example. An optional See an example link should scroll directly to it.
+- [x] Replace the statistics strip, repeated icon tiles and redundant reveal sequences with a short product walkthrough — Write once, Edit independently, Publish deliberately. Show actual editing and review behavior. Use only verified customer evidence or clearly labeled examples.
+- [x] Follow with pricing sourced from [plans](../lib/billing/plans.ts), a concise final action and a working footer. On mobile stack headline, action, smaller wave, original, LinkedIn and X in that order. Keep the example readable without horizontal scrolling.
 
 **Acceptance** — A visitor can identify both networks, compare the outputs and find the sign-up path without relying on motion or unsupported claims.
 
@@ -81,10 +91,10 @@ Use [Linear](https://linear.app/) for compact navigation and aligned lists, [Not
 
 [Light reference](carbon-ember/dashboard-light.png) · [Dark reference](carbon-ember/dashboard-dark.png) · [Dashboard implementation](../app/(app)/dashboard/page.tsx)
 
-- [ ] Lead with Continue writing. Show up to two latest drafts with title, excerpt, edited time and Resume. Fetch them through the existing user-scoped server read even when the six latest posts contain no drafts.
-- [ ] Follow with Recent activity, View all and aligned title, platform, status and updated columns. Use platform data only when supported by the record. Distinguish post status from confirmed delivery. Stack secondary metadata below titles on mobile.
-- [ ] Move counts into a quiet summary including Pending when relevant. Remove oversized metric cards and Quick Actions. Keep data consistent with the server and avoid implying Pending means scheduled.
-- [ ] For an empty account lead with Start your first post. When work exists but there are no drafts, lead with activity. Align [loading skeletons](../components/loaders) and retry states with the new layout.
+- [x] Lead with Continue writing. Show up to two latest drafts with title, excerpt, edited time and Resume. Fetch them through the existing user-scoped server read even when the six latest posts contain no drafts.
+- [x] Follow with Recent activity, View all and aligned title, platform, status and updated columns. Use platform data only when supported by the record. Distinguish post status from confirmed delivery. Stack secondary metadata below titles on mobile.
+- [x] Move counts into a quiet summary including Pending when relevant. Remove oversized metric cards and Quick Actions. Keep data consistent with the server and avoid implying Pending means scheduled.
+- [x] For an empty account lead with Start your first post. When work exists but there are no drafts, lead with activity. Align [loading skeletons](../components/loaders) and retry states with the new layout.
 
 **Acceptance** — Resume opens the correct saved post in one action. No empty section or placeholder statistics appear for a new author.
 

@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import Image from 'next/image'
-import { X, Upload } from 'lucide-react'
+import { X, Paperclip } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface ImageFile {
@@ -99,7 +99,7 @@ export function ImageUpload({ images, onChange, maxImages = 3 }: ImageUploadProp
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          'relative cursor-pointer rounded-lg border-2 border-dashed p-6 transition-colors',
+          'relative cursor-pointer rounded-md transition-colors',
           'hover:border-primary/50 hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           isDragging ? 'border-primary bg-primary/5' : 'border-input',
           images.length >= maxImages && 'opacity-50 cursor-not-allowed pointer-events-none'
@@ -115,17 +115,14 @@ export function ImageUpload({ images, onChange, maxImages = 3 }: ImageUploadProp
           disabled={images.length >= maxImages}
           aria-label="Upload images"
         />
-        <div className="flex flex-col items-center gap-2 text-center">
-          <Upload className="size-8 text-muted-foreground" />
-          <div>
-            <p className="text-sm font-medium">Drag and drop images here</p>
-            <p className="text-xs text-muted-foreground">
-              or click to browse ({images.length}/{maxImages} images)
-            </p>
-          </div>
+        <div className="flex items-center gap-2 text-left">
+          <Paperclip className="size-5 shrink-0" />
+          <span className="font-medium">Reference image</span>
         </div>
       </div>
-
+      <p id="reference-image-notice" className="text-xs leading-relaxed text-muted-foreground">
+        Saved with your draft. Anyone with the image link can view it. LinkedIn and X receive text only.
+      </p>
       {/* Image Previews */}
       {images.length > 0 && (
         <div className="flex flex-wrap gap-3">

@@ -8,10 +8,10 @@ This brief describes the repository as of 14 December 2026. [Architecture](archi
 
 | Step | Current experience |
 | --- | --- |
-| Start | Sign in, review recent work on the dashboard, then open a new post or resume a saved one. |
+| Start | Sign in, resume one of the two latest drafts on the dashboard, start a new post or reopen recent activity. |
 | Draft | Enter a title or rough text. Save explicitly or let the editor autosave after a pause. Typing during a save or publish is kept. If the draft changes before publish is sent, Levercast asks for another review and does not send the unreviewed text. A failed save stays unsaved until you retry and never starts publishing. One image can accompany a draft. |
 | Format | Choose a reusable template or write directly. AI can generate platform versions and suggest new templates. Shared system templates are read-only. Authors manage their own templates. |
-| Review | Edit each platform preview independently. Check the selected destinations. Publishing falls back to the original text when a platform version is blank. |
+| Review | Switch between LinkedIn and X to edit each version independently. Switching views leaves the selected destinations unchanged. Check the Publish to controls. Publishing falls back to the original text when a platform version is blank. |
 | Publish | Connect accounts in Settings. Publish asks you to confirm the exact text, destinations, and the text-only image notice. Canceling sends nothing. Reference images appear beside the source draft and stay out of platform previews. Neither social integration attaches them. |
 | Return | Filter posts by status, page through older posts and templates, reopen work or delete it from Levercast. Deleting a local post does not remove a social post. Billing shows plan and AI usage. |
 

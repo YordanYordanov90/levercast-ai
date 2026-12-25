@@ -12,8 +12,8 @@ interface AppShellProps {
 
 function titleFromPathname(pathname: string): string {
   if (pathname.startsWith('/dashboard')) return 'Dashboard'
-  if (pathname.startsWith('/edit-post')) return 'New Post'
-  if (pathname.startsWith('/posts')) return 'Recent Posts'
+  if (pathname.startsWith('/edit-post')) return 'Editor'
+  if (pathname.startsWith('/posts')) return 'Posts'
   if (pathname.startsWith('/templates')) return 'Templates'
   if (pathname.startsWith('/settings')) return 'Settings'
   if (pathname.startsWith('/billing')) return 'Billing'
@@ -32,7 +32,7 @@ export function AppShell({ children }: AppShellProps) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AppTopbar onOpenNav={() => setNavOpen(true)} title={titleFromPathname(pathname)} />
-        <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+        <main className="flex-1 min-h-0 bg-card dark:bg-background">
           {children}
         </main>
       </div>

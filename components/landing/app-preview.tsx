@@ -1,3 +1,5 @@
+import { PlatformIcon } from '@/components/platform/PlatformIcon'
+
 export function AppPreview() {
   return (
     <figure
@@ -11,7 +13,8 @@ export function AppPreview() {
       <dl className="divide-y border-t md:border-t-0 md:border-l">
         <div className="flex gap-5 p-5 md:gap-8 md:px-10 md:pt-3 md:pb-8">
           <dt>
-            <span className="font-semibold">LinkedIn</span>
+            <PlatformIcon platform="linkedin" className="mt-1 size-[1.25em]" />
+            <span className="sr-only">LinkedIn</span>
           </dt>
           <dd>
             Every Friday, we closed the roadmap and called a customer. Three months later, that habit shaped
@@ -20,7 +23,8 @@ export function AppPreview() {
         </div>
         <div className="flex gap-5 p-5 md:gap-8 md:px-10 md:pt-8 md:pb-3">
           <dt>
-            <span className="font-semibold">X</span>
+            <PlatformIcon platform="twitter" className="mt-1 size-[1.25em]" />
+            <span className="sr-only">X</span>
           </dt>
           <dd>Our best product ritual? A Friday call with a customer.</dd>
         </div>

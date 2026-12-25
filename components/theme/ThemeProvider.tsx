@@ -56,6 +56,7 @@ function getServerSnapshot(): AppTheme {
 }
 
 function applyDomTheme(theme: AppTheme) {
+  document.documentElement.style.colorScheme = theme
   document.documentElement.classList.toggle('dark', theme === 'dark')
 }
 

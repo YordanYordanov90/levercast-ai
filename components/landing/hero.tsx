@@ -1,86 +1,56 @@
-import Link from "next/link"
-import { ArrowRight, Sparkles } from "lucide-react"
+'use client'
+
+import Link from 'next/link'
+import { useUser } from '@clerk/nextjs'
+import { ArrowRight } from 'lucide-react'
+import { PlatformIcon } from '@/components/platform/PlatformIcon'
+
+function Branches() {
+  return (
+    <div aria-hidden="true" className="relative mx-auto w-full max-w-sm md:max-w-none">
+      <svg viewBox="0 0 600 340" fill="none" className="w-full">
+        {[1, -1].map((direction) => (
+          <g key={direction} transform={`translate(0 170) scale(1 ${direction})`}>
+            {Array.from({ length: 10 }, (_, i) => (
+              <path
+                key={i}
+                d={`M0 0 C230 0 ${270 + i * 18} ${-235 + i * 13} 522 -122`}
+                stroke="currentColor"
+                className={i < 2 ? 'text-primary' : 'text-muted-foreground'}
+                strokeOpacity={i === 0 ? 1 : 0.78}
+                strokeWidth={i === 0 ? 2 : 1.15}
+              />
+            ))}
+          </g>
+        ))}
+      </svg>
+      <PlatformIcon platform="linkedin" className="absolute right-0 top-[6%] w-[9%]" />
+      <PlatformIcon platform="twitter" className="absolute right-0 bottom-[6%] w-[9%]" />
+    </div>
+  )
+}
 
 export function Hero() {
+  const { isSignedIn } = useUser()
   return (
-    <section className="relative flex-col min-h-screen flex items-center justify-center overflow-hidden pt-16">
-      {/* Grid background */}
-      <div
-        className="absolute inset-0 opacity-[0.02]"
-        style={{
-          backgroundImage: `linear-gradient(to right, oklch(0.5 0 0) 1px, transparent 1px), linear-gradient(to bottom, oklch(0.5 0 0) 1px, transparent 1px)`,
-          backgroundSize: "64px 64px",
-        }}
-      />
-
-      {/* Primary glow orb - center */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] rounded-full pointer-events-none blur-[100px] animate-glow-pulse"
-        style={{
-          background:
-            "radial-gradient(ellipse, oklch(0.72 0.19 45 / 0.15) 0%, oklch(0.72 0.19 45 / 0.05) 40%, transparent 70%)",
-        }}
-      />
-
-      {/* Secondary glow orb - top right */}
-      <div
-        className="absolute top-0 right-0 translate-x-1/4 -translate-y-1/4 w-[500px] h-[500px] rounded-full pointer-events-none blur-[120px] animate-glow-pulse animation-delay-200"
-        style={{
-          background:
-            "radial-gradient(circle, oklch(0.82 0.16 80 / 0.1) 0%, transparent 60%)",
-        }}
-      />
-
-      {/* Tertiary glow orb - bottom left */}
-      <div
-        className="absolute bottom-0 left-0 -translate-x-1/4 translate-y-1/4 w-[400px] h-[400px] rounded-full pointer-events-none blur-[100px]"
-        style={{
-          background:
-            "radial-gradient(circle, oklch(0.65 0.15 25 / 0.08) 0%, transparent 60%)",
-        }}
-      />
-
-      <div className="relative z-10 max-w-4xl mx-auto px-6 text-center">
-        {/* Badge */}
-        <div className="inline-flex items-center gap-2 bg-surface/80 backdrop-blur-sm border border-border rounded-full px-4 py-1.5 mb-8 animate-slide-up opacity-0 animation-delay-100">
-          <Sparkles className="w-3.5 h-3.5 text-primary" />
-          <span className="text-xs font-medium text-muted-foreground">
-            AI-Powered Content Creation
-          </span>
-        </div>
-
-        {/* Headline */}
-        <h1 className="text-5xl md:text-7xl font-bold font-display tracking-tight text-foreground text-balance leading-[1.1] mb-6 animate-slide-up opacity-0 animation-delay-200">
-          One idea. Two distinct posts.
+    <section className="mx-auto grid max-w-[1536px] items-center gap-8 px-5 pt-12 pb-10 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-4 md:py-[5vw] lg:px-12 2xl:py-20">
+      <div>
+        <h1 className="text-[clamp(1.75rem,9.3vw,4.5rem)] leading-[1.07] font-extrabold tracking-[-0.05em] md:text-[min(6.1vw,5.875rem)]">
+          One idea.
+          <br />
+          Two distinct posts<span className="text-primary">.</span>
         </h1>
-
-        {/* Subheadline */}
-        <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-10 text-pretty animate-slide-up opacity-0 animation-delay-300">
+        <p className="mt-6 max-w-[44ch] text-lg leading-snug text-muted-foreground md:text-[clamp(1rem,1.85vw,1.75rem)]">
           Turn rough notes into LinkedIn and X posts. Edit every word before you publish.
         </p>
-
-        {/* CTAs */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-slide-up opacity-0 animation-delay-400">
-          <Link
-            href="/sign-up"
-            className="group flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-md hover:opacity-90 transition-all text-sm shadow-[0_0_30px_-8px_oklch(0.72_0.19_45_/_0.4)] hover:shadow-[0_0_40px_-8px_oklch(0.72_0.19_45_/_0.6)] hover:scale-[1.02] active:scale-[0.98]"
-          >
-            Start for free
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-          </Link>
-          <Link
-            href="#how-it-works"
-            className="flex items-center gap-2 bg-surface/80 backdrop-blur-sm border border-border text-foreground font-medium px-6 py-3 rounded-md hover:border-muted-foreground transition-all text-sm hover:scale-[1.02] active:scale-[0.98]"
-          >
-            See how it works
-          </Link>
-        </div>
-
-        {/* Social proof */}
-        <p className="mt-10 text-xs text-muted-foreground animate-fade-in opacity-0 animation-delay-500">
-          No credit card required &nbsp;·&nbsp; Free to get started &nbsp;·&nbsp; Publish to LinkedIn & X
-        </p>
+        <Link
+          href={isSignedIn ? '/edit-post' : '/sign-up'}
+          className="mt-9 inline-flex items-center gap-3 rounded-lg bg-primary px-6 py-3.5 text-lg font-semibold text-primary-foreground hover:bg-primary/90 xl:px-8 xl:py-4 xl:text-2xl"
+        >
+          Start writing <ArrowRight aria-hidden="true" />
+        </Link>
       </div>
+      <Branches />
     </section>
   )
 }
