@@ -110,6 +110,27 @@ describe("editor saves", () => {
     });
   });
 
+  it("retains multiline input and retries a failed generation in place", async () => {
+    const user = userEvent.setup();
+    let attempts = 0;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      if (String(input).includes("/api/templates")) return templatesResponse();
+      if (!String(input).includes("/api/ai/generate-post")) throw new Error("Unexpected request");
+      if (++attempts === 1) throw new Error("Unavailable");
+      return Response.json({ data: { linkedin: "Revised" } });
+    });
+    render(<EditPostClient {...props} />);
+    const content = await screen.findByLabelText("Content") as HTMLTextAreaElement;
+    await user.type(content, "First{Enter}Second");
+    await user.click(screen.getByRole("button", { name: "Generate versions" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(content.value).toBe("First\nSecond");
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect((screen.getByLabelText("Edit LinkedIn content") as HTMLTextAreaElement).value).toBe("Revised"));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(content.value).toBe("First\nSecond");
+  });
+
   it("switches versions without changing destinations or losing platform edits", async () => {
     const user = userEvent.setup();
     vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {

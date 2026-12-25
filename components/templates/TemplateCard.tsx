@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import Link from 'next/link'
 import { ArrowRight, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { DropdownMenu } from 'radix-ui'
 import type { Template } from '@/types/template'
 
 interface TemplateCardProps {
@@ -15,29 +15,9 @@ interface TemplateCardProps {
 }
 
 export function TemplateCard({ template, onEdit, onDeleteRequest }: TemplateCardProps) {
-  const [showMenu, setShowMenu] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
-
+  const trigger = useRef<HTMLButtonElement>(null)
+  const pendingAction = useRef<((template: Template) => void) | null>(null)
   const canManage = !template.isSystem && onEdit && onDeleteRequest
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setShowMenu(false)
-      }
-    }
-    if (!showMenu) return
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [showMenu])
-
-  const toggleMenu = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setShowMenu((open) => !open)
-  }
 
   return (
     <article className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5 sm:p-6">
@@ -47,70 +27,52 @@ export function TemplateCard({ template, onEdit, onDeleteRequest }: TemplateCard
           <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">{template.category}</p>
         </div>
         {canManage && (
-          <div
-            ref={menuRef}
-            onKeyDown={(event) => {
-              if (showMenu && event.key === 'Escape') {
-                setShowMenu(false)
-                event.currentTarget.querySelector('button')?.focus()
-              }
-            }}
-            className="relative shrink-0"
-          >
-            <button
-              type="button"
-              onClick={toggleMenu}
-              className={cn(
-                'p-2 rounded-md transition-colors',
-                'hover:bg-accent hover:text-accent-foreground',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                showMenu && 'bg-accent',
-              )}
-              aria-label={`More options for ${template.name}`}
-              aria-expanded={showMenu}
-            >
-              <MoreHorizontal className="w-4 h-4" />
-            </button>
-
-            {showMenu && (
-              <div className="absolute right-0 top-full mt-1 w-36 rounded-md border border-border bg-popover shadow-lg z-20 animate-in fade-in-0 zoom-in-95 duration-100">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    onEdit(template)
-                    setShowMenu(false)
+          <DropdownMenu.Root modal={false}>
+            <DropdownMenu.Trigger asChild>
+              <Button
+                ref={trigger}
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={`More options for ${template.name}`}
+              >
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                align="end"
+                sideOffset={4}
+                collisionPadding={8}
+                className="z-50 max-h-(--radix-dropdown-menu-content-available-height) w-36 overflow-y-auto rounded-lg border bg-popover p-1 shadow-lg"
+                onCloseAutoFocus={(event) => {
+                  const action = pendingAction.current
+                  if (!action) return
+                  pendingAction.current = null
+                  event.preventDefault()
+                  trigger.current?.focus()
+                  action(template)
+                }}
+              >
+                <DropdownMenu.Item
+                  className="flex cursor-pointer items-center gap-2 rounded-md px-4 py-2 text-sm focus:bg-muted"
+                  onSelect={() => {
+                    pendingAction.current = onEdit
                   }}
-                  className={cn(
-                    'w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-t-md',
-                    'hover:bg-accent hover:text-accent-foreground',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  )}
                 >
-                  <Pencil className="w-4 h-4" />
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    onDeleteRequest(template)
-                    setShowMenu(false)
+                  <Pencil className="size-4" /> Edit
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  className="flex cursor-pointer items-center gap-2 rounded-md px-4 py-2 text-sm text-destructive focus:bg-muted"
+                  onSelect={() => {
+                    pendingAction.current = onDeleteRequest
                   }}
-                  className={cn(
-                    'w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-b-md border-t border-border',
-                    'text-destructive hover:bg-destructive/10',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  )}
                 >
-                  <Trash2 className="w-4 h-4" />
-                  Delete
-                </button>
-              </div>
-            )}
-          </div>
+                  <Trash2 className="size-4" /> Delete
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
         )}
       </div>
 

@@ -12,7 +12,7 @@
   --muted: #ededed;
   --muted-foreground: #606060;
   --border: #dedede;
-  --input: #c6c6c6;
+  --input: #858585;
   --primary: #ff6b35;
   --primary-foreground: #0a0a0a;
   /* Small orange text needs a darker shade against light surfaces. */
@@ -55,7 +55,7 @@
   --muted: #202020;
   --muted-foreground: var(--silver);
   --border: #2d2d2d;
-  --input: #454545;
+  --input: #777777;
   --ember: var(--primary);
   --destructive: #ff8686;
   --destructive-foreground: var(--background);
@@ -125,7 +125,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    body, [data-slot="button"], a {
+    body, a {
       transition: background-color 180ms ease-out, color 180ms ease-out, border-color 180ms ease-out;
     }
   }
@@ -206,6 +206,37 @@
   .scroll-reveal.revealed {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes reveal-control {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reveal-overlay {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="button"] {
+    transition: background-color 120ms ease-out, color 120ms ease-out, translate 120ms ease-out;
+  }
+
+  button[aria-pressed] {
+    transition: border-color 150ms ease-out, background-color 150ms ease-out;
+  }
+
+  .version-panel:not([hidden]), .save-status > span, [role="menu"][data-state="open"] {
+    animation: reveal-control 150ms ease-out;
+  }
+
+  dialog[open], .workspace-dialog {
+    animation: reveal-control 180ms ease-out;
+  }
+
+  dialog::backdrop, .workspace-overlay {
+    animation: reveal-overlay 180ms ease-out;
   }
 }
 

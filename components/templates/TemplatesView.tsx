@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { WorkspaceDialog, WorkspaceDialogTitle } from '@/components/ui/workspace-dialog'
 import { toast } from 'sonner'
 
 import { WorkspacePage } from '@/components/ui/WorkspacePage'
@@ -35,6 +36,7 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
   const [showCreate, setShowCreate] = useState(false)
   const [form, setForm] = useState(emptyForm)
   const [editing, setEditing] = useState<Template | null>(null)
+  const [dialogError, setDialogError] = useState<React.ReactNode>(null)
   const [saving, setSaving] = useState(false)
 
   const [showAiGenerator, setShowAiGenerator] = useState(false)
@@ -92,19 +94,21 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
   }
 
   const closeModal = () => {
+    setDialogError(null)
     setEditing(null)
     setShowCreate(false)
     setForm(emptyForm)
   }
 
   const submitCreate = async () => {
+    setDialogError(null)
     if (!form.name.trim()) {
-      toast.error('Name and template body are required')
+      setDialogError('Name and template body are required')
       return
     }
     const promptError = validateNewTemplatePrompt(form.content)
     if (promptError) {
-      toast.error(promptError)
+      setDialogError(promptError)
       return
     }
     setSaving(true)
@@ -126,17 +130,18 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
       router.refresh()
       toast.success('Template created')
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to create template')
+      setDialogError(e instanceof Error ? e.message : 'Failed to create template')
     } finally {
       setSaving(false)
     }
   }
 
   const submitEdit = async () => {
+    setDialogError(null)
     if (!editing) return
     const { body, error } = buildTemplatePatchBody(editing, form)
     if (error || !body) {
-      toast.error(error ?? 'Failed to update template')
+      setDialogError(error ?? 'Failed to update template')
       return
     }
     setSaving(true)
@@ -150,7 +155,7 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
       router.refresh()
       toast.success('Template updated')
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to update template')
+      setDialogError(e instanceof Error ? e.message : 'Failed to update template')
     } finally {
       setSaving(false)
     }
@@ -162,13 +167,15 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
   }
 
   const closeAiGenerator = () => {
+    setDialogError(null)
     setShowAiGenerator(false)
     setAiDescription('')
   }
 
   const submitAiTemplate = async () => {
+    setDialogError(null)
     if (!aiDescription.trim()) {
-      toast.error('Describe the template you want')
+      setDialogError('Describe the template you want')
       return
     }
     setAiGenerating(true)
@@ -195,12 +202,16 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
       toast.success('Review the draft and click Create to save')
     } catch (e) {
       if (e instanceof ApiError && e.status === 403) {
-        toast.error('Monthly AI generation limit reached', {
-          description: 'Upgrade to Pro for unlimited generations.',
-          action: { label: 'Upgrade', onClick: () => router.push('/billing') },
-        })
+        setDialogError(
+          <>
+            Monthly AI generation limit reached.{' '}
+            <button type="button" className="underline" onClick={() => router.push('/billing')}>
+              View plans
+            </button>
+          </>,
+        )
       } else {
-        toast.error(e instanceof Error ? e.message : 'AI generation failed')
+        setDialogError(e instanceof Error ? e.message : 'AI generation failed')
       }
     } finally {
       setAiGenerating(false)
@@ -208,10 +219,12 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
   }
 
   const closeDeleteDialog = () => {
+    setDialogError(null)
     if (!deletePending) setDeleteTarget(null)
   }
 
   const confirmDeleteTemplate = async () => {
+    setDialogError(null)
     if (!deleteTarget) return
     setDeletePending(true)
     try {
@@ -233,7 +246,7 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
       router.refresh()
       toast.success('Template deleted')
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to delete template')
+      setDialogError(e instanceof Error ? e.message : 'Failed to delete template')
     } finally {
       setDeletePending(false)
     }
@@ -243,18 +256,6 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
   const promptBodyChanged = editing !== null && form.content !== editing.content
   const promptOverCap = isPromptOverNewCap(form.content)
   const showPromptLimitHint = modalOpen && promptOverCap
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (deleteTarget) setDeleteTarget(null)
-        else if (showAiGenerator) setShowAiGenerator(false)
-        else if (modalOpen) closeModal()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [modalOpen, showAiGenerator, deleteTarget])
 
   return (
     <WorkspacePage
@@ -339,184 +340,164 @@ export function TemplatesView({ initialTemplates, initialMeta }: TemplatesViewPr
       )}
 
       {deleteTarget && (
-        <div
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60"
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="delete-template-title"
-          aria-describedby="delete-template-desc"
-          onClick={closeDeleteDialog}
-        >
-          <div
-            className="w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-lg"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 id="delete-template-title" className="text-lg font-semibold mb-2">
-              Delete template?
-            </h2>
-            <p id="delete-template-desc" className="text-sm text-muted-foreground mb-6">
-              This will permanently delete &quot;{deleteTarget.name}&quot;. This cannot be undone.
+        <WorkspaceDialog destructive busy={deletePending} onDismiss={closeDeleteDialog}>
+          <WorkspaceDialogTitle className="text-lg font-semibold mb-2">Delete template?</WorkspaceDialogTitle>
+          <p id="delete-template-desc" className="text-sm text-muted-foreground mb-6">
+            This will permanently delete &quot;{deleteTarget.name}&quot;. This cannot be undone.
+          </p>
+          {dialogError && (
+            <p role="alert" className="my-3 text-sm text-destructive">
+              {dialogError}
             </p>
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={closeDeleteDialog} disabled={deletePending}>
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={() => void confirmDeleteTemplate()}
-                disabled={deletePending}
-              >
-                {deletePending ? 'Deleting…' : 'Delete'}
-              </Button>
-            </div>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={closeDeleteDialog} disabled={deletePending}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => void confirmDeleteTemplate()}
+              disabled={deletePending}
+            >
+              {deletePending ? 'Deleting…' : 'Delete'}
+            </Button>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
 
       {showAiGenerator && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="ai-template-title"
-          onClick={closeAiGenerator}
-        >
-          <div
-            className="w-full max-w-lg rounded-lg border border-border bg-card p-6 shadow-lg"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 id="ai-template-title" className="text-lg font-semibold mb-2">
-              Generate Template with AI
-            </h2>
-            <p className="text-sm text-muted-foreground mb-4">
-              Describe what you want this template to do. You can edit everything before saving. Generated
-              templates are kept as short, structured recipes with placeholders—not long generic essays.
+        <WorkspaceDialog busy={aiGenerating} onDismiss={closeAiGenerator}>
+          <WorkspaceDialogTitle className="text-lg font-semibold mb-2">
+            Generate Template with AI
+          </WorkspaceDialogTitle>
+          <p className="text-sm text-muted-foreground mb-4">
+            Describe what you want this template to do. You can edit everything before saving. Generated
+            templates are kept as short, structured recipes with placeholders—not long generic essays.
+          </p>
+          <label htmlFor="ai-template-desc" className="text-sm font-medium block mb-1">
+            Description
+          </label>
+          <textarea
+            id="ai-template-desc"
+            readOnly={aiGenerating}
+            value={aiDescription}
+            onChange={(e) => setAiDescription(e.target.value)}
+            rows={5}
+            placeholder="e.g. A template for sharing a weekly lesson learned with a hook and a takeaway…"
+            className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm resize-y min-h-[120px] mb-4"
+          />
+          {dialogError && (
+            <p role="alert" className="my-3 text-sm text-destructive">
+              {dialogError}
             </p>
-            <label htmlFor="ai-template-desc" className="text-sm font-medium block mb-1">
-              Description
-            </label>
-            <textarea
-              id="ai-template-desc"
-              value={aiDescription}
-              onChange={(e) => setAiDescription(e.target.value)}
-              rows={5}
-              placeholder="e.g. A template for sharing a weekly lesson learned with a hook and a takeaway…"
-              className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm resize-y min-h-[120px] mb-4"
-            />
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={closeAiGenerator} disabled={aiGenerating}>
-                Cancel
-              </Button>
-              <Button type="button" onClick={() => void submitAiTemplate()} disabled={aiGenerating}>
-                {aiGenerating ? 'Generating…' : 'Generate'}
-              </Button>
-            </div>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={closeAiGenerator} disabled={aiGenerating}>
+              Cancel
+            </Button>
+            <Button type="button" onClick={() => void submitAiTemplate()} disabled={aiGenerating}>
+              {aiGenerating ? 'Generating…' : 'Generate'}
+            </Button>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
 
       {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="template-form-title"
-          onClick={closeModal}
-        >
-          <div
-            className="w-full max-w-lg rounded-lg border border-border bg-card p-6 shadow-lg max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 id="template-form-title" className="text-lg font-semibold mb-4">
-              {editing ? 'Edit template' : 'New template'}
-            </h2>
-            <div className="space-y-3">
-              <div>
-                <label htmlFor="tpl-name" className="text-sm font-medium block mb-1">
-                  Name
-                </label>
-                <input
-                  id="tpl-name"
-                  value={form.name}
-                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                  className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
-                />
+        <WorkspaceDialog busy={saving} onDismiss={closeModal}>
+          <WorkspaceDialogTitle className="text-lg font-semibold mb-4">
+            {editing ? 'Edit template' : 'New template'}
+          </WorkspaceDialogTitle>
+          <fieldset disabled={saving} className="space-y-3">
+            <div>
+              <label htmlFor="tpl-name" className="text-sm font-medium block mb-1">
+                Name
+              </label>
+              <input
+                id="tpl-name"
+                value={form.name}
+                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label htmlFor="tpl-cat" className="text-sm font-medium block mb-1">
+                Category
+              </label>
+              <input
+                id="tpl-cat"
+                value={form.category}
+                onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label htmlFor="tpl-desc" className="text-sm font-medium block mb-1">
+                Description
+              </label>
+              <input
+                id="tpl-desc"
+                value={form.description}
+                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <span className="text-sm font-medium block mb-1">Platforms</span>
+              <div className="flex gap-3">
+                {(['linkedin', 'twitter'] as const).map((p) => (
+                  <label key={p} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={form.platforms.includes(p)}
+                      onChange={() => togglePlatform(p)}
+                    />
+                    <span>{p === 'linkedin' ? 'LinkedIn' : 'X'}</span>
+                  </label>
+                ))}
               </div>
-              <div>
-                <label htmlFor="tpl-cat" className="text-sm font-medium block mb-1">
-                  Category
-                </label>
-                <input
-                  id="tpl-cat"
-                  value={form.category}
-                  onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                  className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label htmlFor="tpl-desc" className="text-sm font-medium block mb-1">
-                  Description
-                </label>
-                <input
-                  id="tpl-desc"
-                  value={form.description}
-                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                  className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <span className="text-sm font-medium block mb-1">Platforms</span>
-                <div className="flex gap-3">
-                  {(['linkedin', 'twitter'] as const).map((p) => (
-                    <label key={p} className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={form.platforms.includes(p)}
-                        onChange={() => togglePlatform(p)}
-                      />
-                      <span>{p === 'linkedin' ? 'LinkedIn' : 'X'}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <label htmlFor="tpl-body" className="text-sm font-medium block mb-1">
-                  Template body (prompt)
-                </label>
-                <textarea
-                  id="tpl-body"
-                  value={form.content}
-                  onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
-                  rows={6}
-                  className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm resize-y min-h-[120px]"
-                  aria-describedby="tpl-body-hint"
-                />
-                <p id="tpl-body-hint" className="text-xs text-muted-foreground mt-1">
-                  New and edited prompts are limited to {NEW_PROMPT_MAX.toLocaleString()} characters.
-                  {editing && promptOverCap && !promptBodyChanged
-                    ? ' This legacy prompt stays saved as-is until you edit it here.'
-                    : null}
+            </div>
+            <div>
+              <label htmlFor="tpl-body" className="text-sm font-medium block mb-1">
+                Template body (prompt)
+              </label>
+              <textarea
+                id="tpl-body"
+                value={form.content}
+                onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
+                rows={6}
+                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm resize-y min-h-[120px]"
+                aria-describedby="tpl-body-hint"
+              />
+              <p id="tpl-body-hint" className="text-xs text-muted-foreground mt-1">
+                New and edited prompts are limited to {NEW_PROMPT_MAX.toLocaleString()} characters.
+                {editing && promptOverCap && !promptBodyChanged
+                  ? ' This legacy prompt stays saved as-is until you edit it here.'
+                  : null}
+              </p>
+              {showPromptLimitHint && (
+                <p className="text-xs text-amber-600 dark:text-amber-400 mt-1" role="status">
+                  {promptBodyChanged || showCreate
+                    ? `Shorten the prompt to ${NEW_PROMPT_MAX.toLocaleString()} characters or fewer before saving.`
+                    : `Over the ${NEW_PROMPT_MAX.toLocaleString()}-character limit. Rename metadata without editing the body, or copy the prompt to shorten it elsewhere.`}
                 </p>
-                {showPromptLimitHint && (
-                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-1" role="status">
-                    {promptBodyChanged || showCreate
-                      ? `Shorten the prompt to ${NEW_PROMPT_MAX.toLocaleString()} characters or fewer before saving.`
-                      : `Over the ${NEW_PROMPT_MAX.toLocaleString()}-character limit. Rename metadata without editing the body, or copy the prompt to shorten it elsewhere.`}
-                  </p>
-                )}
-              </div>
+              )}
             </div>
-            <div className="flex justify-end gap-2 mt-6">
-              <Button type="button" variant="outline" onClick={closeModal} disabled={saving}>
-                Cancel
-              </Button>
-              <Button type="button" onClick={editing ? submitEdit : submitCreate} disabled={saving}>
-                {saving ? 'Saving…' : editing ? 'Save' : 'Create'}
-              </Button>
-            </div>
+          </fieldset>
+          {dialogError && (
+            <p role="alert" className="my-3 text-sm text-destructive">
+              {dialogError}
+            </p>
+          )}
+          <div className="flex justify-end gap-2 mt-6">
+            <Button type="button" variant="outline" onClick={closeModal} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="button" onClick={editing ? submitEdit : submitCreate} disabled={saving}>
+              {saving ? 'Saving…' : editing ? 'Save' : 'Create'}
+            </Button>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
     </WorkspacePage>
   )

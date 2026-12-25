@@ -60,6 +60,30 @@ describe("TemplatesView", () => {
     fetchJsonWithMeta.mockReset();
   });
 
+  it("keeps a pending form open, preserves failed edits and restores focus on Escape", async () => {
+    const user = userEvent.setup();
+    const template = legacyTemplate();
+    render(<TemplatesView initialTemplates={[template]}
+      initialMeta={{ limit: 100, offset: 0, total: 1, hasMore: false }} />);
+    const trigger = screen.getByRole("button", { name: /More options/ });
+    await user.click(trigger);
+    await user.click(screen.getByRole("menuitem", { name: "Edit" }));
+    const name = await screen.findByLabelText("Name") as HTMLInputElement;
+    await waitFor(() => expect(document.activeElement).toBe(name));
+    await user.type(name, " revised");
+    let fail!: (error: Error) => void;
+    fetchJson.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog").getAttribute("aria-busy")).toBe("true");
+    fail(new Error("Please retry"));
+    expect((await screen.findByRole("alert")).textContent).toBe("Please retry");
+    expect(name.value).toBe("Legacy prompt revised");
+    expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(false);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
   it("renames a 50,000-character template without PATCHing the prompt", async () => {
     const user = userEvent.setup();
     const template = legacyTemplate();
@@ -73,12 +97,12 @@ describe("TemplatesView", () => {
 
     const trigger = screen.getByRole("button", { name: `More options for ${template.name}` });
     await user.click(trigger);
-    await user.tab();
+    await user.keyboard("{ArrowDown}");
     await user.keyboard("{Escape}");
-    expect(document.activeElement).toBe(trigger);
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     await user.click(trigger);
-    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.click(screen.getByRole("menuitem", { name: "Edit" }));
 
     const nameInput = await screen.findByLabelText("Name");
     await user.clear(nameInput);

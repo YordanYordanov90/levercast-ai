@@ -1,6 +1,6 @@
 # Levercast · Carbon & Ember UI/UX plan
 
-**25 December 2026 · P2 implemented · Live integration checks pending**
+**25 December 2026 · P3 implemented · Live integration checks pending**
 
 Help a creator pick up a draft, turn one idea into distinct LinkedIn and X posts, and verify exactly what will be sent. A first-time visitor should see that same workflow before signing up.
 
@@ -120,8 +120,16 @@ The Posts list uses the same delivery evidence on initial load and filtered page
 
 ## P3 · Feedback and verification
 
-- [ ] Use 120ms button feedback, 150ms dropdowns, tab and save-state transitions, and 180ms dialogs. Animate opacity or transforms. Keep focus rings immediate. Optionally echo the branching wave during generation, stop on completion or error and provide static progress text for reduced motion.
-- [ ] Cover default, hover, keyboard focus, pressed, disabled, busy, error and success states where applicable. Keep user input after failure. Pair concise error text with a recovery action. Avoid repeated save toasts.
-- [ ] Compare all three screens against both reference images at 1536 × 1024. Test 320, 375, 414, 768, 1024 and 1440px widths in both themes. Check zoom, long titles, multiline drafts, empty data, slow responses, overflowing menus, keyboard order, visible focus, contrast and reduced motion.
-- [ ] Extend [contrast](../tests/theme-contrast.test.mjs), [editor](../tests/editor-save.test.tsx) and [template](../tests/templates-view.test.tsx) coverage. Add focused tests for dashboard ordering, dialog focus, independent tab selection, text-only previews and recovery. Use disposable accounts and mocked providers.
-- [ ] After implementation run `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build` with isolated configuration. Record results and any visual deviations. Update product or architecture documentation only for approved behavior changes.
+- [x] Use 120ms button feedback, 150ms dropdowns, tab and save-state transitions, and 180ms dialogs. Animate opacity or transforms. Keep focus rings immediate. Optionally echo the branching wave during generation, stop on completion or error and provide static progress text for reduced motion.
+- [x] Cover default, hover, keyboard focus, pressed, disabled, busy, error and success states where applicable. Keep user input after failure. Pair concise error text with a recovery action. Avoid repeated save toasts.
+- [x] Compare all three screens against both reference images at 1536 × 1024. Test 320, 375, 414, 768, 1024 and 1440px widths in both themes. Check zoom, long titles, multiline drafts, empty data, slow responses, overflowing menus, keyboard order, visible focus, contrast and reduced motion.
+- [x] Extend [contrast](../tests/theme-contrast.test.mjs), [editor](../tests/editor-save.test.tsx) and [template](../tests/templates-view.test.tsx) coverage. Add focused tests for dashboard ordering, dialog focus, independent tab selection, text-only previews and recovery. Use synthetic fixtures and mocked providers for local checks.
+- [x] After implementation run `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build` with isolated configuration. Record results and any visual deviations. Update product or architecture documentation only for approved behavior changes.
+
+### P3 verification record
+
+- Compared the landing page, dashboard and editor against all six desktop references. Retained the existing logo, theme switch, single dashboard creation action, explicit editor Save control and character counts. The active platform underline uses the higher contrast Ember shade in light mode.
+- Checked all eight screens in isolated Chrome with production CSS, reduced motion and synthetic data at the eleven P1 widths in each theme. No horizontal page overflow at those widths. Checked empty and populated dashboards, long titles, multiline drafts and 768 × 512 reflow at 2× device scale. An artificial CSS body zoom of 200% at 768px caused overflow because it enlarged content without changing breakpoints. Native browser zoom remains a manual check.
+- Verified template menu placement, focus wrapping and restoration with motion enabled at 320 × 400. A focused Save button originally stayed below the scroll area. It now scrolls fully into view in both themes. Busy dialogs resist dismissal and failed requests retain input.
+- Type checking and the isolated production build passed. All 63 tests passed across 12 files, including dashboard ordering, independent platform editing, text-only previews, delayed responses, keyboard focus, generation retry and contrast. Lint reported five existing unused declarations in billing, publish validation and billing tests, with no errors.
+- [ ] Verify native browser zoom and repeat live provider checks with disposable accounts. Clerk widgets were placeholders. No live checkout, social connection or publishing was attempted.

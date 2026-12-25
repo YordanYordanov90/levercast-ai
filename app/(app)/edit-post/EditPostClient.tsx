@@ -197,6 +197,7 @@ export function EditPostClient({
     return [linkedTemplate, ...templatePage]
   }, [linkedTemplate, templatePage])
   const [selectedFormattingTemplateId, setSelectedFormattingTemplateId] = useState('')
+  const [generationError, setGenerationError] = useState<string | null>(null)
   const [aiGenerating, setAiGenerating] = useState(false)
 
   fieldsRef.current = {
@@ -385,7 +386,7 @@ export function EditPostClient({
   }
 
   const executeSave = useCallback(
-    async (quiet: boolean): Promise<Post | null> => {
+    async (): Promise<Post | null> => {
       const epoch = epochRef.current
       const revision = revisionRef.current
       const snapshot = { ...fieldsRef.current }
@@ -452,7 +453,6 @@ export function EditPostClient({
           setSavedBaseline({ ...next, imageUrl: result.imageUrl })
           setSaveStatus('saved')
           setLastSaved(new Date())
-          if (!quiet) toast.success('Draft saved')
         } else {
           setSavedBaseline({ ...snapshot, imageUrl: result.imageUrl })
           setSaveStatus('unsaved')
@@ -473,8 +473,8 @@ export function EditPostClient({
   )
 
   const enqueueSave = useCallback(
-    (quiet: boolean) => {
-      const run = tailRef.current.then(() => executeSave(quiet))
+    () => {
+      const run = tailRef.current.then(() => executeSave())
       tailRef.current = run.then(
         () => undefined,
         () => undefined,
@@ -489,7 +489,7 @@ export function EditPostClient({
     for (let attempt = 0; attempt < 4; attempt += 1) {
       const revision = revisionRef.current
       const imageId = imagesRef.current[0]?.id ?? null
-      saved = await enqueueSave(true)
+      saved = await enqueueSave()
       if (!saved) return null
       const stable = revisionRef.current === revision && (imagesRef.current[0]?.id ?? null) === imageId
       if (stable) return saved
@@ -690,10 +690,10 @@ export function EditPostClient({
         if (failed.length === 0) setLastSaved(new Date())
       } else if (!parsed.ok) {
         setSaveStatus((status) => (status === 'error' ? status : 'unsaved'))
-        if (!unchanged) void enqueueSave(true)
+        if (!unchanged) void enqueueSave()
       } else {
         setSaveStatus((status) => (status === 'error' ? status : 'unsaved'))
-        void enqueueSave(true)
+        void enqueueSave()
       }
 
       if (parsed.publishResults) {
@@ -723,7 +723,7 @@ export function EditPostClient({
     if (!isDirty || saveStatus === 'saving' || saveStatus === 'error') return
 
     const debounceTimer = setTimeout(() => {
-      void enqueueSave(true)
+      void enqueueSave()
     }, 2000)
 
     return () => clearTimeout(debounceTimer)
@@ -786,6 +786,7 @@ export function EditPostClient({
 
     const epoch = epochRef.current
     const revision = revisionRef.current
+    setGenerationError(null)
     setAiGenerating(true)
     try {
       const data = await fetchJson<{ linkedin?: string; twitter?: string }>('/api/ai/generate-post', {
@@ -818,7 +819,7 @@ export function EditPostClient({
           action: { label: 'Upgrade', onClick: () => router.push('/billing') },
         })
       } else {
-        toast.error(e instanceof Error ? e.message : 'Generation failed')
+        setGenerationError(e instanceof Error ? e.message : 'Generation failed')
       }
     } finally {
       if (mountedRef.current) setAiGenerating(false)
@@ -827,7 +828,7 @@ export function EditPostClient({
 
   const handleSaveDraft = () => {
     setActionInFlight('save')
-    void enqueueSave(false)
+    void enqueueSave()
   }
 
   const handlePublish = () => {
@@ -924,7 +925,7 @@ export function EditPostClient({
           setShowOriginal(false)
           setVersion(platform)
         }}
-        className="flex items-center gap-2 border-b-[3px] border-transparent px-2 py-3 font-medium aria-pressed:border-primary xl:text-xl"
+        className="flex items-center gap-2 border-b-[3px] border-transparent px-2 py-3 font-medium aria-pressed:border-ember xl:text-xl"
       >
         <PlatformIcon platform={platform} className="size-5" />
         {platform === 'linkedin' ? 'LinkedIn' : 'X'}
@@ -932,7 +933,7 @@ export function EditPostClient({
     ))
   return (
     <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col md:min-h-dvh">
-      <header className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-3 md:top-0 lg:px-8 dark:bg-background">
+      <header className="sticky top-14 z-20 [@media(max-height:32rem)]:static flex flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-3 md:top-0 lg:px-8 dark:bg-background">
         <div className="flex min-w-0 flex-1 items-center gap-3 text-base xl:text-xl">
           <Link href="/posts" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
             <ArrowLeft className="size-5" />
@@ -983,7 +984,7 @@ export function EditPostClient({
           type="button"
           aria-pressed={showOriginal}
           onClick={() => setShowOriginal(true)}
-          className="border-b-[3px] border-transparent px-2 font-medium aria-pressed:border-primary"
+          className="border-b-[3px] border-transparent px-2 font-medium aria-pressed:border-ember"
         >
           Original
         </button>
@@ -1119,15 +1120,19 @@ export function EditPostClient({
               variant="contrast"
               className="xl:h-12 xl:text-lg"
               onClick={() => void handleGenerate()}
+              aria-busy={aiGenerating}
               disabled={aiGenerating}
             >
-              {aiGenerating ? 'Generating…' : 'Generate versions'}
+              {aiGenerating ? 'Generating…' : generationError ? 'Try again' : 'Generate versions'}
             </Button>
             <span className="text-xs text-muted-foreground">
               {selectedAccounts(selectedPlatforms).map(platformLabel).join(' + ') ||
                 'No destinations selected'}
             </span>
           </div>
+          {generationError && (
+            <p role="alert" className="mt-2 text-sm text-destructive">{generationError}</p>
+          )}
         </section>
         <section
           aria-label="Platform versions"
@@ -1137,7 +1142,7 @@ export function EditPostClient({
           <div role="group" aria-label="Preview platform" className="mt-5 mb-8 hidden gap-6 border-b lg:flex">
             {versionButtons(false)}
           </div>
-          <div hidden={version !== 'linkedin'}>
+          <div className="version-panel" hidden={version !== 'linkedin'}>
             <LinkedInPreview
               content={linkedinContent || content}
               onChange={(value) => {
@@ -1149,7 +1154,7 @@ export function EditPostClient({
               authorAvatarUrl={viewerAvatarUrl}
             />
           </div>
-          <div hidden={version !== 'twitter'}>
+          <div className="version-panel" hidden={version !== 'twitter'}>
             <TwitterPreview
               content={twitterContent || content}
               onChange={(value) => {

@@ -28,13 +28,15 @@ for (const theme of ['light', 'dark']) {
       assert.match(value, /^#([\da-f]{3}|[\da-f]{6})$/i)
       return luminance(value)
     }
-    function check(text, surface) {
+    function check(text, surface, minimum = 4.5) {
       const a = resolve(text)
       const b = resolve(surface)
       const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-      assert.ok(ratio >= 4.5, text + ' on ' + surface + ' has contrast ' + ratio)
+      assert.ok(ratio >= minimum, text + ' on ' + surface + ' has contrast ' + ratio)
     }
     for (const surface of ['card', 'background', 'muted']) {
+      check('input', surface, 3)
+      check('ring', surface, 3)
       for (const text of ['foreground', 'muted-foreground', 'ember', 'destructive']) check(text, surface)
     }
     check('primary-foreground', 'primary')
