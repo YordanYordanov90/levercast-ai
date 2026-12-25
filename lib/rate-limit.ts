@@ -93,7 +93,6 @@ function createLimiters(redis: Redis): Record<LimiterKind, Ratelimit> {
 function getLimiters() {
   const g = globalThis as unknown as {
     __levercastRatelimit?: {
-      redis: Redis | null;
       limiters: Record<LimiterKind, Ratelimit> | null;
       warnedMissingConfig: boolean;
     };
@@ -103,7 +102,6 @@ function getLimiters() {
 
   const redis = getRedisOrNull();
   g.__levercastRatelimit = {
-    redis,
     limiters: redis ? createLimiters(redis) : null,
     warnedMissingConfig: false,
   };
@@ -115,9 +113,26 @@ export async function checkRateLimit(
   identifier: string,
   options?: CheckRateLimitOptions,
 ): Promise<RateLimitResult> {
-  const state = getLimiters();
-  if (!state.redis || !state.limiters) {
-    if (process.env.NODE_ENV !== "production") {
+  function unavailable(reason: string): RateLimitResult {
+    console.error("[rate-limit] Check unavailable", {
+      kind,
+      route: options?.route ?? "unknown",
+      reason,
+    });
+    return {
+      ok: false,
+      headers: {},
+      skipped: false,
+      errorMessage: "Rate limiting is temporarily unavailable. Please try again later.",
+      status: 503,
+    };
+  }
+
+  let result;
+  try {
+    const state = getLimiters();
+    if (!state.limiters) {
+      if (process.env.NODE_ENV === "production") return unavailable("missing_config");
       if (!state.warnedMissingConfig) {
         console.warn(
           "[rate-limit] Upstash Redis is not configured. Skipping rate limiting outside production.",
@@ -127,23 +142,21 @@ export async function checkRateLimit(
       return { ok: true, headers: {}, skipped: true };
     }
 
-    console.error("[rate-limit] Missing Upstash configuration for protected route", {
-      kind,
-      route: options?.route ?? "unknown",
-    });
-    return {
-      ok: false,
-      headers: {},
-      skipped: false,
-      errorMessage: "Rate limiting is not configured",
-      status: 503,
-    };
+    result = await state.limiters[kind].limit(identifier);
+  } catch (error) {
+    // Network errors may include credentials or identifiers. Log only known categories.
+    const cause = error instanceof Error ? error.cause : null;
+    const code = cause && typeof cause === "object" && "code" in cause ? cause.code : null;
+    if (code === "ENOTFOUND" || code === "EAI_AGAIN" || code === "EBUSY") {
+      return unavailable(code);
+    }
+    return unavailable("provider_error");
   }
 
-  const limiter = state.limiters[kind];
-  const result = await limiter.limit(identifier);
+  // The SDK marks timeouts as successful even when Redis never confirmed a decision.
+  if (result.reason === "timeout") return unavailable("timeout");
 
-  const resetMs = getResetMs((result as unknown as { reset?: unknown }).reset);
+  const resetMs = getResetMs(result.reset);
   const headers = buildHeaders(result.limit, result.remaining, resetMs);
 
   if (result.success) return { ok: true, headers, skipped: false };
