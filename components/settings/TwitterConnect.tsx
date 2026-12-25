@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { toast } from 'sonner'
@@ -12,12 +11,12 @@ import { cn } from '@/lib/utils'
 import type { IntegrationUiStatus } from '@/types/integrations'
 
 const ERROR_MESSAGES: Record<string, string> = {
-  twitter_config: 'Twitter / X is not configured. Check TWITTER_CLIENT_ID, SECRET, and REDIRECT_URI.',
+  twitter_config: 'X connection is unavailable. Try again later or contact support.',
   twitter_denied: 'Twitter / X authorization was canceled or denied.',
   twitter_state_mismatch: 'Session expired. Try connecting again.',
   twitter_token_exchange: 'Could not complete sign-in with Twitter / X.',
   twitter_userinfo: 'Could not load your Twitter / X profile.',
-  twitter_encrypt: 'Server encryption is misconfigured. Contact support.',
+  twitter_encrypt: 'Could not save your connection securely. Contact support.',
   twitter_db: 'Could not save your connection. Try again.',
   twitter_invalid_callback: 'Invalid response from Twitter / X.',
   twitter_missing_params: 'Missing parameters from Twitter / X.',
@@ -41,7 +40,6 @@ export function TwitterConnect({ status, displayName }: TwitterConnectProps) {
     if (notifiedRef.current) return
     const connected = searchParams.get('connected')
     const err = searchParams.get('error')
-    const detail = searchParams.get('detail')
 
     if (connected === 'twitter') {
       notifiedRef.current = true
@@ -52,9 +50,7 @@ export function TwitterConnect({ status, displayName }: TwitterConnectProps) {
 
     if (err?.startsWith('twitter_')) {
       notifiedRef.current = true
-      const base = ERROR_MESSAGES[err] ?? 'Something went wrong connecting Twitter / X.'
-      const message = detail ? `${base} ${decodeURIComponent(detail)}` : base
-      toast.error(message)
+      toast.error(ERROR_MESSAGES[err] ?? 'Something went wrong connecting Twitter / X.')
       router.replace('/settings', { scroll: false })
     }
   }, [searchParams, router])
@@ -113,7 +109,7 @@ export function TwitterConnect({ status, displayName }: TwitterConnectProps) {
         ) : status === 'error' ? (
           <>
             <Button variant="outline" asChild>
-              <Link href="/api/auth/twitter">Reconnect</Link>
+              <a href="/api/auth/twitter">Reconnect</a>
             </Button>
             <Button
               type="button"
@@ -127,9 +123,7 @@ export function TwitterConnect({ status, displayName }: TwitterConnectProps) {
           </>
         ) : (
           <Button variant="outline" asChild>
-            <Link prefetch={false} href="/api/auth/twitter">
-              Connect
-            </Link>
+            <a href="/api/auth/twitter">Connect</a>
           </Button>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { clerkRoutes } from '@/lib/clerk-routes'
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 
 const isPublicRoute = createRouteMatcher([
@@ -16,7 +17,7 @@ export default clerkMiddleware(async (auth, req) => {
   if (!isPublicRoute(req)) {
     await auth.protect()
   }
-});
+}, clerkRoutes);
 
 export const config = {
   matcher: [

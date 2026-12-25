@@ -1,3 +1,4 @@
+import { clerkRoutes } from '@/lib/clerk-routes'
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -52,6 +53,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full font-sans antialiased flex flex-col bg-background text-foreground">
         <ClerkProvider
+          {...clerkRoutes}
           appearance={{
             variables: {
               colorPrimary: 'var(--primary)',
@@ -69,6 +71,13 @@ export default function RootLayout({
               borderRadius: 'var(--radius)',
             },
             elements: {
+              formFieldInput: {
+                borderColor: 'var(--input)',
+                minHeight: '2.5rem',
+                fontSize: '1rem',
+              },
+              socialButtonsBlockButton: { minHeight: '2.5rem', borderColor: 'var(--input)' },
+              formButtonPrimary: { minHeight: '2.5rem' },
               formFieldAction: { color: 'var(--ember)' },
               footerActionLink: { color: 'var(--ember)' },
             },

@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { toast } from 'sonner'
@@ -12,12 +11,12 @@ import { cn } from '@/lib/utils'
 import type { IntegrationUiStatus } from '@/types/integrations'
 
 const ERROR_MESSAGES: Record<string, string> = {
-  linkedin_config: 'LinkedIn is not configured. Check LINKEDIN_CLIENT_ID, SECRET, and REDIRECT_URI.',
+  linkedin_config: 'LinkedIn connection is unavailable. Try again later or contact support.',
   linkedin_denied: 'LinkedIn authorization was canceled or denied.',
   linkedin_state_mismatch: 'Session expired. Try connecting again.',
   linkedin_token_exchange: 'Could not complete sign-in with LinkedIn.',
   linkedin_userinfo: 'Could not load your LinkedIn profile.',
-  linkedin_encrypt: 'Server encryption is misconfigured. Contact support.',
+  linkedin_encrypt: 'Could not save your connection securely. Contact support.',
   linkedin_db: 'Could not save your connection. Try again.',
   linkedin_invalid_callback: 'Invalid response from LinkedIn.',
   linkedin_missing_params: 'Missing parameters from LinkedIn.',
@@ -41,7 +40,6 @@ export function LinkedInConnect({ status, displayName }: LinkedInConnectProps) {
     if (notifiedRef.current) return
     const connected = searchParams.get('connected')
     const err = searchParams.get('error')
-    const detail = searchParams.get('detail')
 
     if (connected === 'linkedin') {
       notifiedRef.current = true
@@ -52,9 +50,7 @@ export function LinkedInConnect({ status, displayName }: LinkedInConnectProps) {
 
     if (err?.startsWith('linkedin_')) {
       notifiedRef.current = true
-      const base = ERROR_MESSAGES[err] ?? 'Something went wrong connecting LinkedIn.'
-      const message = detail ? `${base} ${decodeURIComponent(detail)}` : base
-      toast.error(message)
+      toast.error(ERROR_MESSAGES[err] ?? 'Something went wrong connecting LinkedIn.')
       router.replace('/settings', { scroll: false })
     }
   }, [searchParams, router])
@@ -117,7 +113,7 @@ export function LinkedInConnect({ status, displayName }: LinkedInConnectProps) {
         ) : status === 'error' ? (
           <>
             <Button variant="outline" asChild>
-              <Link href="/api/auth/linkedin">Reconnect</Link>
+              <a href="/api/auth/linkedin">Reconnect</a>
             </Button>
             <Button
               type="button"
@@ -131,9 +127,7 @@ export function LinkedInConnect({ status, displayName }: LinkedInConnectProps) {
           </>
         ) : (
           <Button variant="outline" asChild>
-            <Link prefetch={false} href="/api/auth/linkedin">
-              Connect
-            </Link>
+            <a href="/api/auth/linkedin">Connect</a>
           </Button>
         )}
       </div>

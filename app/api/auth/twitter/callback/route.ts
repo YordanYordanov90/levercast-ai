@@ -41,10 +41,7 @@ export async function GET(request: Request) {
 
   const q = parsed.data;
   if (q.error) {
-    const reason = q.error_description
-      ? encodeURIComponent(q.error_description.slice(0, 200))
-      : q.error;
-    return redirectSettings(request, `?error=twitter_denied&detail=${reason}`);
+    return redirectSettings(request, "?error=twitter_denied");
   }
 
   if (!q.code || !q.state) {
