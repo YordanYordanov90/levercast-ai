@@ -62,7 +62,13 @@ describe("TemplatesView", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "More options" }));
+    const trigger = screen.getByRole("button", { name: `More options for ${template.name}` });
+    await user.click(trigger);
+    await user.tab();
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    await user.click(trigger);
     await user.click(screen.getByRole("button", { name: "Edit" }));
 
     const nameInput = await screen.findByLabelText("Name");

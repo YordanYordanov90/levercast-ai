@@ -51,15 +51,12 @@ export function Hero() {
 
         {/* Headline */}
         <h1 className="text-5xl md:text-7xl font-bold font-display tracking-tight text-foreground text-balance leading-[1.1] mb-6 animate-slide-up opacity-0 animation-delay-200">
-          Your ideas.{" "}
-          <span className="gradient-text">Published</span>{" "}
-          in seconds.
+          One idea. Two distinct posts.
         </h1>
 
         {/* Subheadline */}
         <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-10 text-pretty animate-slide-up opacity-0 animation-delay-300">
-          Dump your raw thoughts into Levercast and watch AI transform them into
-          polished LinkedIn and Twitter posts — ready to publish with one click.
+          Turn rough notes into LinkedIn and X posts. Edit every word before you publish.
         </p>
 
         {/* CTAs */}
@@ -81,7 +78,7 @@ export function Hero() {
 
         {/* Social proof */}
         <p className="mt-10 text-xs text-muted-foreground animate-fade-in opacity-0 animation-delay-500">
-          No credit card required &nbsp;·&nbsp; Free to get started &nbsp;·&nbsp; Publish to LinkedIn & Twitter
+          No credit card required &nbsp;·&nbsp; Free to get started &nbsp;·&nbsp; Publish to LinkedIn & X
         </p>
       </div>
     </section>

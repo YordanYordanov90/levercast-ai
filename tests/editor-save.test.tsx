@@ -95,6 +95,9 @@ describe("editor saves", () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    // jsdom lacks the browser modal lifecycle.
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () { this.open = false; };
     Object.defineProperty(URL, "createObjectURL", {
       configurable: true,
       writable: true,
@@ -214,6 +217,8 @@ describe("editor saves", () => {
     await user.type(await screen.findByLabelText("Title"), "Review me");
     await user.type(screen.getByLabelText("Content"), "Visible text");
     await user.click(screen.getByRole("button", { name: "Publish" }));
+    expect(screen.getByRole("dialog").hasAttribute("open")).toBe(true);
+    expect(document.activeElement?.textContent).toBe("Review before publishing");
     expect(screen.getByRole("dialog").textContent).toContain("Visible text");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -569,6 +574,27 @@ describe("editor saves", () => {
     expect(toast.error).toHaveBeenCalledWith("The draft changed. Review it again before publishing.");
   });
 
+  it("keeps a saved reference outside outgoing previews and persists its removal", async () => {
+    nav.query = `id=${postId}`;
+    const user = userEvent.setup();
+    const patches: unknown[] = [];
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes("/api/templates")) return templatesResponse();
+      if (init?.method === "PATCH") {
+        patches.push(JSON.parse(String(init.body)));
+        return jsonResponse({ data: postRecord({ imageUrl: null }) });
+      }
+      return jsonResponse({ data: postRecord({ imageUrl: "https://cdn.example/photo.png" }) });
+    });
+    render(<EditPostClient {...props} />);
+    expect(await screen.findByAltText("Saved reference")).toBeTruthy();
+    expect(screen.queryByAltText("Post attachment")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Remove reference image" }));
+    expect(screen.queryByAltText("Saved reference")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Save Draft" }));
+    await waitFor(() => expect(patches).toEqual([expect.objectContaining({ imageUrl: null })]));
+  });
+
   it("keeps an image replaced during publish and patches the latest draft", async () => {
     const user = userEvent.setup();
     vi.mocked(uploadPostImageViaR2).mockResolvedValue("https://cdn.example/photo.png");
@@ -597,7 +623,9 @@ describe("editor saves", () => {
       expect(fetchMock.mock.calls.some(([input]) => String(input).includes("/publish"))).toBe(true);
     });
     const file = new File(["img"], "photo.png", { type: "image/png" });
+    expect(screen.getByText(/Anyone with the image link/)).toBeTruthy();
     await user.upload(screen.getByLabelText("Upload images"), file);
+    expect(screen.queryByAltText("Post attachment")).toBeNull();
     releasePublish(
       jsonResponse({
         data: postRecord({ status: "published", imageUrl: null }),

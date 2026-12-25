@@ -22,8 +22,7 @@ export function CTA() {
         </ScrollReveal>
         <ScrollReveal delay={100}>
           <p className="text-lg text-muted-foreground leading-relaxed mb-10 max-w-xl mx-auto text-pretty">
-            Join entrepreneurs who&apos;ve stopped procrastinating on social media. 
-            Get your first AI-formatted post ready in under 2 minutes.
+            Start with a rough idea and shape it for LinkedIn and X.
           </p>
         </ScrollReveal>
 

@@ -5,7 +5,7 @@ const steps = [
     number: "01",
     title: "Dump your idea",
     description:
-      "Open the editor and type your raw thought — no structure needed. You can also attach an image.",
+      "Open the editor and type your raw thought — no structure needed. An optional reference image stays with your draft.",
   },
   {
     number: "02",
@@ -17,13 +17,13 @@ const steps = [
     number: "03",
     title: "Review & edit",
     description:
-      "The AI generates platform-specific posts instantly. Tweak inline until it sounds exactly like you.",
+      "Generate a version for each selected platform. Edit each one in your own voice.",
   },
   {
     number: "04",
-    title: "Publish everywhere",
+    title: "Review and publish",
     description:
-      "Hit publish once. Your post goes live on LinkedIn, Twitter/X, and any other connected platform.",
+      "Check the text and selected accounts, then confirm publication to LinkedIn, X or both.",
   },
 ]
 

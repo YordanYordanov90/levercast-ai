@@ -14,7 +14,7 @@ export function Stats() {
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: "linear-gradient(90deg, transparent 0%, oklch(0.72 0.19 45 / 0.02) 50%, transparent 100%)",
+          background: "linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--primary) 2%, transparent) 50%, transparent 100%)",
         }}
       />
       

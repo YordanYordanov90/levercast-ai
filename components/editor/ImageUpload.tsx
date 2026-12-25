@@ -90,7 +90,9 @@ export function ImageUpload({ images, onChange, maxImages = 3 }: ImageUploadProp
       <div
         id="image-upload"
         role="button"
-        tabIndex={0}
+        aria-describedby="reference-image-notice"
+        aria-disabled={images.length >= maxImages}
+        tabIndex={images.length >= maxImages ? -1 : 0}
         onClick={handleClick}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick() } }}
         onDragOver={handleDragOver}
@@ -145,7 +147,7 @@ export function ImageUpload({ images, onChange, maxImages = 3 }: ImageUploadProp
               <button
                 type="button"
                 onClick={() => handleRemove(image.id)}
-                className="absolute -top-2 -right-2 size-5 rounded-full bg-destructive text-white text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-opacity"
+                className="absolute -top-2 -right-2 size-8 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-opacity"
                 aria-label={`Remove ${image.name}`}
               >
                 <X className="size-3" />

@@ -7,7 +7,6 @@ interface TwitterPreviewProps {
   content: string
   onChange?: (content: string) => void
   editable?: boolean
-  imageUrl?: string
   authorName: string
   /** Without @ prefix, e.g. "janedoe". */
   authorHandle?: string
@@ -20,7 +19,6 @@ export function TwitterPreview({
   content,
   onChange,
   editable,
-  imageUrl,
   authorName,
   authorHandle,
   authorAvatarUrl,
@@ -83,17 +81,6 @@ export function TwitterPreview({
           />
         ) : (
           <p className="mt-3 text-sm whitespace-pre-wrap">{content}</p>
-        )}
-        {imageUrl && (
-          <div className="mt-3 relative h-[280px] w-full overflow-hidden rounded-xl">
-            <Image
-              src={imageUrl}
-              alt="Post attachment"
-              fill
-              sizes="(min-width: 768px) 600px, 100vw"
-              className="object-cover"
-            />
-          </div>
         )}
         {isOverLimit && (
           <p className="mt-2 text-xs text-destructive">

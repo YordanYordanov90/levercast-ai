@@ -32,16 +32,12 @@ export function PostCard({ post, onDelete }: PostCardProps) {
         setShowMenu(false)
       }
     }
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowMenu(false)
-    }
-    document.addEventListener('keydown', handleKeyDown)
+    if (!showMenu) return
     document.addEventListener('mousedown', handleClickOutside)
     return () => {
-      document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [])
+  }, [showMenu])
 
   const handleDelete = async () => {
     if (onDelete) {
@@ -75,19 +71,22 @@ export function PostCard({ post, onDelete }: PostCardProps) {
           >
             {postStatusStyle[post.status].label}
           </span>
-          <div ref={menuRef} className="relative">
+          <div ref={menuRef} onKeyDown={(event) => {
+            if (showMenu && event.key === 'Escape') {
+              setShowMenu(false)
+              event.currentTarget.querySelector('button')?.focus()
+            }
+          }} className="relative">
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); setShowMenu(!showMenu) }}
               className={cn(
-                'p-1.5 rounded-md transition-all duration-200',
-                'opacity-0 group-hover:opacity-100 focus:opacity-100',
-                'w-0 group-hover:w-auto overflow-hidden group-hover:overflow-visible',
+                'p-2 rounded-md transition-colors',
                 'hover:bg-accent hover:text-accent-foreground',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                showMenu && 'opacity-100 bg-accent w-auto overflow-visible'
+                showMenu && 'bg-accent'
               )}
-              aria-label="More options"
+              aria-label={`More options for ${post.title}`}
               aria-expanded={showMenu}
             >
               <MoreVertical className="w-4 h-4" />

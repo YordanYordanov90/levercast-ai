@@ -5,15 +5,15 @@ const useCases = [
   {
     icon: Lightbulb,
     quote:
-      "Capture a product insight at 7am, format it for LinkedIn and X by 7:02. No copywriter, no back-and-forth \u2014 just ship.",
+      "Turn one insight from a customer call into a LinkedIn story and a short post for X.",
     name: "The Solo Founder",
-    tag: "Idea \u2192 Post in 2 min",
+    tag: "Customer stories",
     accentPrimary: true,
   },
   {
     icon: Zap,
     quote:
-      "Draft three days of content in one sitting. Pick a template, paste your raw notes, and get platform-perfect posts every time.",
+      "Draft three days of content in one sitting. Pick a template, paste your raw notes, and edit each version for its audience.",
     name: "The Content Marketer",
     tag: "Batch creation made easy",
     accentPrimary: false,
@@ -34,14 +34,14 @@ export function Testimonials() {
       <div
         className="absolute bottom-1/3 left-1/3 w-[400px] h-[400px] rounded-full pointer-events-none blur-[120px] opacity-30"
         style={{
-          background: "radial-gradient(circle, oklch(0.82 0.16 80 / 0.1) 0%, transparent 70%)",
+          background: "radial-gradient(circle, color-mix(in srgb, var(--silver) 10%, transparent) 0%, transparent 70%)",
         }}
       />
       
       <div className="relative max-w-6xl mx-auto">
         <ScrollReveal>
           <div className="text-center mb-16">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-ember mb-3">
               Use cases
             </p>
             <h2 className="text-3xl md:text-5xl font-bold font-display text-foreground text-balance">
@@ -63,23 +63,23 @@ export function Testimonials() {
                     className="absolute top-0 left-0 w-1 h-full"
                     style={{
                       background: t.accentPrimary
-                        ? "oklch(0.72 0.19 45)"
-                        : "oklch(0.82 0.16 80)",
+                        ? "var(--primary)"
+                        : "var(--silver)",
                     }}
                   />
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                         t.accentPrimary
-                          ? "bg-primary/15 text-primary"
-                          : "bg-accent-gold/15 text-accent-gold"
+                          ? "bg-primary/15 text-ember"
+                          : "bg-silver/15 text-muted-foreground"
                       }`}
                     >
                       <Icon className="w-4 h-4" />
                     </div>
                     <span
                       className={`text-xs font-semibold uppercase tracking-wider ${
-                        t.accentPrimary ? "text-primary" : "text-accent-gold"
+                        t.accentPrimary ? "text-ember" : "text-muted-foreground"
                       }`}
                     >
                       {t.tag}

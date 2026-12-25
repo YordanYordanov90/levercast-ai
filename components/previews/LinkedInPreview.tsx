@@ -7,7 +7,6 @@ interface LinkedInPreviewProps {
   content: string
   onChange?: (content: string) => void
   editable?: boolean
-  imageUrl?: string
   /** Shown as author name (e.g. LinkedIn display name or app profile). */
   authorName: string
   /** Second line under name; omit to hide. */
@@ -22,7 +21,6 @@ export function LinkedInPreview({
   content,
   onChange,
   editable,
-  imageUrl,
   authorName,
   authorHeadline,
   authorAvatarUrl,
@@ -81,17 +79,6 @@ export function LinkedInPreview({
           />
         ) : (
           <p className="mt-3 text-sm whitespace-pre-wrap">{content}</p>
-        )}
-        {imageUrl && (
-          <div className="mt-3 relative h-[300px] w-full overflow-hidden rounded-md">
-            <Image
-              src={imageUrl}
-              alt="Post attachment"
-              fill
-              sizes="(min-width: 768px) 600px, 100vw"
-              className="object-cover"
-            />
-          </div>
         )}
         <div className="mt-4 flex gap-4 text-xs text-muted-foreground">
           <span>👍 Like</span>

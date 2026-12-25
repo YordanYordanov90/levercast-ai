@@ -26,18 +26,12 @@ export function TemplateCard({ template, onEdit, onDeleteRequest }: TemplateCard
         setShowMenu(false)
       }
     }
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setShowMenu(false)
-      }
-    }
+    if (!showMenu) return
     document.addEventListener('mousedown', handleClickOutside)
-    document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [])
+  }, [showMenu])
 
   const toggleMenu = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -64,18 +58,22 @@ export function TemplateCard({ template, onEdit, onDeleteRequest }: TemplateCard
           </p>
         </div>
         {canManage && (
-          <div ref={menuRef} className="relative shrink-0">
+          <div ref={menuRef} onKeyDown={(event) => {
+            if (showMenu && event.key === 'Escape') {
+              setShowMenu(false)
+              event.currentTarget.querySelector('button')?.focus()
+            }
+          }} className="relative shrink-0">
             <button
               type="button"
               onClick={toggleMenu}
               className={cn(
-                'p-1.5 rounded-md transition-all duration-200',
-                'opacity-0 group-hover:opacity-100 focus:opacity-100',
+                'p-2 rounded-md transition-colors',
                 'hover:bg-accent hover:text-accent-foreground',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                showMenu && 'opacity-100 bg-accent',
+                showMenu && 'bg-accent',
               )}
-              aria-label="More options"
+              aria-label={`More options for ${template.name}`}
               aria-expanded={showMenu}
             >
               <MoreVertical className="w-4 h-4" />

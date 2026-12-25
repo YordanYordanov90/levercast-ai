@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Levercast",
-  description: "Create posts, publish everywhere",
+  description: "Draft, review and publish text posts to LinkedIn and X.",
 };
 
 export default function RootLayout({

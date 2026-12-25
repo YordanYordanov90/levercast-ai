@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -32,6 +33,7 @@ interface ImageFile {
 }
 
 interface SavedBaseline {
+  imageUrl?: string | null
   title: string
   content: string
   linkedin: string
@@ -268,6 +270,7 @@ export function EditPostClient({
           )
           setServerImageUrl(data.imageUrl ?? null)
           setSavedBaseline({
+            imageUrl: data.imageUrl,
             title: data.title,
             content: data.content,
             linkedin:
@@ -370,8 +373,9 @@ export function EditPostClient({
       content !== savedBaseline.content ||
       linkedinContent !== savedBaseline.linkedin ||
       twitterContent !== savedBaseline.twitter ||
+      serverImageUrl !== (savedBaseline.imageUrl ?? null) ||
       images.length > 0,
-    [title, content, linkedinContent, twitterContent, images, savedBaseline],
+    [title, content, linkedinContent, twitterContent, images, serverImageUrl, savedBaseline],
   )
 
   const indicatorStatus: SaveStatus = useMemo(() => {
@@ -399,7 +403,8 @@ export function EditPostClient({
       setSaveStatus('saving')
       setSaveError(null)
       try {
-        let resolvedImageUrl = serverImageRef.current
+        const originalImageUrl = serverImageRef.current
+        let resolvedImageUrl = originalImageUrl
         if (imageSnapshot?.file) {
           resolvedImageUrl = await uploadPostImageViaR2(imageSnapshot.file)
         }
@@ -429,7 +434,8 @@ export function EditPostClient({
           router.replace(`/edit-post?id=${result.id}`, { scroll: false })
         }
 
-        const imageUnchanged = (imagesRef.current[0]?.id ?? null) === (imageSnapshot?.id ?? null)
+        const imageUnchanged = serverImageRef.current === originalImageUrl &&
+          (imagesRef.current[0]?.id ?? null) === (imageSnapshot?.id ?? null)
         if (imageUnchanged) {
           for (const img of imagesRef.current) URL.revokeObjectURL(img.url)
           imagesRef.current = []
@@ -451,12 +457,12 @@ export function EditPostClient({
           setContent(next.content)
           setLinkedinContent(next.linkedin)
           setTwitterContent(next.twitter)
-          setSavedBaseline(next)
+          setSavedBaseline({ ...next, imageUrl: result.imageUrl })
           setSaveStatus('saved')
           setLastSaved(new Date())
           if (!quiet) toast.success('Draft saved')
         } else {
-          setSavedBaseline(snapshot)
+          setSavedBaseline({ ...snapshot, imageUrl: result.imageUrl })
           setSaveStatus('unsaved')
         }
 
@@ -687,7 +693,7 @@ export function EditPostClient({
         setContent(next.content)
         setLinkedinContent(next.linkedin)
         setTwitterContent(next.twitter)
-        setSavedBaseline(next)
+        setSavedBaseline({ ...next, imageUrl: postData.imageUrl })
         for (const img of imagesRef.current) URL.revokeObjectURL(img.url)
         imagesRef.current = []
         setImages([])
@@ -734,7 +740,7 @@ export function EditPostClient({
     }, 2000)
 
     return () => clearTimeout(debounceTimer)
-  }, [loading, loadError, isDirty, saveStatus, enqueueSave, title, content, linkedinContent, twitterContent, images])
+  }, [loading, loadError, isDirty, saveStatus, enqueueSave, title, content, linkedinContent, twitterContent, images, serverImageUrl])
 
 
   const handleImageChange = (newImages: ImageFile[]) => {
@@ -880,22 +886,18 @@ export function EditPostClient({
     }
   }
 
-  useEffect(() => {
-    if (!publishPreview) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPublishPreview(null)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [publishPreview])
+  const openReview = useCallback((dialog: HTMLDialogElement | null) => {
+    if (!dialog) return
+    dialog.showModal()
+    dialog.querySelector('h2')?.focus()
+    return () => dialog.close()
+  }, [])
 
   useEffect(() => {
     if (saveStatus !== 'saving') {
       setActionInFlight(null)
     }
   }, [saveStatus])
-
-  const previewImage = images.length > 0 ? images[0].url : serverImageUrl ?? undefined
 
   if (loading) {
     return (
@@ -972,7 +974,24 @@ export function EditPostClient({
           </div>
 
               <div className="mt-4">
-                <label htmlFor="image-upload" className="block text-sm font-medium mb-2">Image (optional)</label>
+                <h3 className="text-sm font-medium">Reference image</h3>
+                <p id="reference-image-notice" className="my-2 text-sm text-muted-foreground">
+                  Saved with your draft. Anyone with the image link can view it.
+                  LinkedIn and X receive text only.
+                </p>
+                {serverImageUrl && !images.length && (
+                  <div className="mb-3 flex items-center gap-3">
+                    <Image src={serverImageUrl} alt="Saved reference" width={80} height={80}
+                      unoptimized className="size-20 rounded-md object-cover" />
+                    <Button type="button" variant="outline" onClick={() => {
+                      serverImageRef.current = null
+                      setServerImageUrl(null)
+                      noteEdit()
+                    }}>
+                      Remove reference image
+                    </Button>
+                  </div>
+                )}
                 <ImageUpload images={images} onChange={handleImageChange} maxImages={1} />
               </div>
             </div>
@@ -1176,7 +1195,6 @@ export function EditPostClient({
               setLinkedinContent(value)
             }}
             editable={selectedPlatforms.linkedin}
-            imageUrl={selectedPlatforms.linkedin ? previewImage : undefined}
             authorName={linkedinDisplayName ?? viewerDisplayName}
             authorAvatarUrl={viewerAvatarUrl}
           />
@@ -1188,7 +1206,6 @@ export function EditPostClient({
               setTwitterContent(value)
             }}
             editable={selectedPlatforms.twitter}
-            imageUrl={selectedPlatforms.twitter ? previewImage : undefined}
             authorName={viewerDisplayName}
             authorHandle={viewerHandle}
             authorAvatarUrl={viewerAvatarUrl}
@@ -1197,17 +1214,17 @@ export function EditPostClient({
       </section>
 
       {publishPreview && (
-        <div
-          className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-4"
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={openReview}
+          onCancel={() => setPublishPreview(null)}
           aria-labelledby="publish-confirm-title"
+          className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-border bg-card p-0 text-foreground shadow-lg backdrop:bg-black/60"
         >
-          <div className="w-full max-w-lg rounded-lg border border-border bg-card p-6 shadow-lg">
-            <h2 id="publish-confirm-title" className="text-lg font-semibold">
+          <div className="flex max-h-[85dvh] flex-col p-5">
+            <h2 tabIndex={-1} id="publish-confirm-title" className="text-lg font-semibold">
               Review before publishing
             </h2>
-            <div className="mt-4 space-y-4">
+            <div className="mt-4 space-y-4 overflow-y-auto overscroll-contain [overflow-wrap:anywhere]">
               {publishPreview.destinations.map((destination) => (
                 <div key={destination.id}>
                   <p className="text-sm font-medium">{destination.label}</p>
@@ -1231,7 +1248,7 @@ export function EditPostClient({
               </Button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   )
